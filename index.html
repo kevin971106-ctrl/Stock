@@ -213,9 +213,18 @@
           <div id="verdictRightPill"></div>
         </div>
 
+        <!-- Capitol Trades Holding Match Callout Strip -->
+        <div id="capitolHoldingAlertBar" class="capitol-alert-strip hidden">
+          <div id="capitolHoldingAlertText"></div>
+          <button id="jumpCapitolTabBtn" class="btn btn-secondary btn-sm" type="button">查看巨頭交易詳情 →</button>
+        </div>
+
         <!-- Briefing Tabs -->
         <div class="tabs-bar" role="tablist">
           <button class="tab-btn active" data-tab="editorial" role="tab" type="button">深度晨報解讀</button>
+          <button class="tab-btn tab-highlight" data-tab="capitol" role="tab" type="button">
+            ★ 巨頭交易情報 <span id="capitolCountBadge" class="tab-count">0</span>
+          </button>
           <button class="tab-btn" data-tab="diagnostics" role="tab" type="button">
             個股技術診斷 <span id="diagCountBadge" class="tab-count">0</span>
           </button>
@@ -228,6 +237,44 @@
         <div id="tab-editorial" class="tab-panel active">
           <div id="reportFallbackNotice" class="hidden" style="margin-bottom:0.9rem;padding:0.65rem 0.9rem;border-radius:8px;background:var(--warn-soft);border:1px solid var(--warn-border);font-size:0.78rem;color:var(--warn);"></div>
           <div id="reportContent" class="md-report">載入晨報內容中...</div>
+        </div>
+
+        <!-- Tab 2: Capitol Trades Political & Market Heavyweights -->
+        <div id="tab-capitol" class="tab-panel">
+          <div class="capitol-hero">
+            <div>
+              <div class="capitol-hero-title">
+                <span>★ 政商巨頭交易情報（Capitol Trades）</span>
+                <span class="pill pill-warn">特別重要 · 重點追蹤</span>
+              </div>
+              <p class="capitol-hero-desc">
+                即時追蹤美國國會議員與政商權貴依 STOCK Act 公開申報之股票交易紀錄。此來源涵蓋政策制定者與大型科技巨頭資金流向，特別標記與您目前持股直接相關之異動（僅供市場情報參考，非跟單建議）。
+              </p>
+              <div id="capitolStatsRow" class="capitol-stats"></div>
+            </div>
+            <a class="btn btn-primary btn-sm" href="https://www.capitoltrades.com/" target="_blank" rel="noopener">前往 Capitol Trades 官網 ↗</a>
+          </div>
+
+          <div id="capitolFilters" class="news-filters"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>揭露日 / 交易日</th>
+                  <th>政商人物</th>
+                  <th>方向</th>
+                  <th>標的</th>
+                  <th class="text-right">金額區間</th>
+                  <th class="text-right">參考價</th>
+                  <th class="text-right">來源</th>
+                </tr>
+              </thead>
+              <tbody id="capitolTableBody">
+                <tr><td colspan="7" class="c-muted">載入 Capitol Trades 資料中...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Tab 2: Quantitative Technical Diagnostics -->
@@ -490,7 +537,7 @@
 
   <footer class="site-footer">
     <div>本投資戰情室與 AI 晨報僅供個人紀律追蹤與資訊參考，不構成任何投資建議。</div>
-    <div class="mono">FinMind · Yahoo Finance · Google News RSS · Gemini AI</div>
+    <div class="mono">FinMind · Yahoo Finance · Capitol Trades · Google News RSS · Gemini AI</div>
   </footer>
 
   <script src="./app.js"></script>

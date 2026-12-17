@@ -67,6 +67,7 @@ let holdingsSort = 'value';
 let editingIndex = null;
 let activeKlineId = '0050';
 let activeNewsFilter = 'all';
+let activeCapitolFilter = 'all';
 let klineHoverIdx = -1;
 let trendHoverIdx = -1;
 
@@ -593,6 +594,9 @@ function renderMarkdown(md) {
     } else if (/^【[^】]+】/.test(line) && line.length < 36) {
       if (inList) { html += '</ul>'; inList = false; }
       html += `<h3>${formatInline(line.replace(/^【|】$/g, ''))}</h3>`;
+    } else if (/^>\s+/.test(line)) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<blockquote>${formatInline(line.replace(/^>\s+/, ''))}</blockquote>`;
     } else if (/^[-*•]\s+/.test(line)) {
       if (!inList) { html += '<ul>'; inList = true; }
       html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
@@ -764,6 +768,134 @@ function renderNewsFeed(newsObj, holdingsAnalysis) {
   }
 }
 
+function switchBriefingTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+}
+
+function renderCapitolTrades(ct) {
+  const trades = (ct && Array.isArray(ct.trades)) ? ct.trades : [];
+  const matches = (ct && Array.isArray(ct.holding_matches)) ? ct.holding_matches : [];
+  const summary = (ct && ct.summary) || {};
+
+  $('capitolCountBadge').textContent = trades.length;
+
+  // Holding match callout strip right below the verdict banner
+  const alertBar = $('capitolHoldingAlertBar');
+  if (matches.length) {
+    const first = matches[0];
+    const extra = matches.length > 1 ? ` 等共 ${matches.length} 筆` : '';
+    $('capitolHoldingAlertText').innerHTML = `
+      <strong class="c-warn">★ 政商巨頭異動警示（Capitol Trades）：</strong>
+      偵測到與您持股相關的 <strong class="mono">${escapeHtml(first.ticker)}</strong> 近期揭露交易 —
+      ${escapeHtml(first.politician)}（${escapeHtml(first.party_zh)}・${escapeHtml(first.chamber_zh)}）
+      <strong class="${first.tx_type === 'buy' ? 'c-gain' : 'c-loss'}">${escapeHtml(first.tx_zh)} ${escapeHtml(first.value_label)}</strong>${extra}
+    `;
+    alertBar.classList.remove('hidden');
+  } else {
+    alertBar.classList.add('hidden');
+  }
+
+  // Stats pills in hero
+  const stats = [];
+  if (summary.total) stats.push(`<span class="pill pill-neutral mono">近期追蹤 ${summary.total} 筆</span>`);
+  if (summary.holding_matches) stats.push(`<span class="pill pill-warn mono">★ 持股相符 ${summary.holding_matches} 筆</span>`);
+  if (summary.buys != null) stats.push(`<span class="pill pill-gain mono">買進 ${summary.buys}</span>`);
+  if (summary.sells != null) stats.push(`<span class="pill pill-loss mono">賣出 ${summary.sells}</span>`);
+  if (summary.top_tickers && summary.top_tickers.length) {
+    stats.push(`<span class="pill pill-accent mono">熱門標的：${summary.top_tickers.slice(0, 5).map(escapeHtml).join(' · ')}</span>`);
+  }
+  $('capitolStatsRow').innerHTML = stats.join('');
+
+  // Filter buttons
+  const holdingCnt = trades.filter((t) => t.is_holding).length;
+  const buyCnt = trades.filter((t) => t.tx_type === 'buy').length;
+  const sellCnt = trades.filter((t) => t.tx_type === 'sell').length;
+  const bigCnt = trades.filter((t) => (t.value || 0) >= 50000).length;
+  const filters = [
+    { key: 'all', label: `全部重點 (${trades.length})` },
+    ...(holdingCnt ? [{ key: 'holding', label: `★ 與我持股相關 (${holdingCnt})` }] : []),
+    { key: 'big', label: `大額 ≥ $50K (${bigCnt})` },
+    { key: 'buy', label: `僅看買進 (${buyCnt})` },
+    { key: 'sell', label: `僅看賣出 (${sellCnt})` },
+  ];
+  if (!filters.some((f) => f.key === activeCapitolFilter)) activeCapitolFilter = 'all';
+
+  $('capitolFilters').innerHTML = filters.map((f) => `
+    <button type="button" class="chip-filter ${f.key === activeCapitolFilter ? 'active' : ''}" data-ct-filter="${f.key}">
+      ${escapeHtml(f.label)}
+    </button>
+  `).join('');
+
+  $('capitolFilters').querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCapitolFilter = btn.dataset.ctFilter;
+      renderCapitolTrades(ct);
+    });
+  });
+
+  const filtered = trades.filter((t) => {
+    if (activeCapitolFilter === 'holding') return !!t.is_holding;
+    if (activeCapitolFilter === 'big') return (t.value || 0) >= 50000;
+    if (activeCapitolFilter === 'buy') return t.tx_type === 'buy';
+    if (activeCapitolFilter === 'sell') return t.tx_type === 'sell';
+    return true;
+  });
+
+  const tbody = $('capitolTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="c-muted">目前此篩選條件下無交易紀錄，或可點擊上方按鈕前往 Capitol Trades 官網檢視完整即時清單。</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((t) => {
+    const txPill = t.tx_type === 'buy'
+      ? '<span class="pill pill-gain">買進 Buy</span>'
+      : t.tx_type === 'sell'
+        ? '<span class="pill pill-loss">賣出 Sell</span>'
+        : `<span class="pill pill-neutral">${escapeHtml(t.tx_zh || t.tx_type)}</span>`;
+    const partyBadge = t.party === 'republican'
+      ? '<span class="pill pill-loss" style="font-size:0.62rem;padding:0.06rem 0.36rem;">共和黨</span>'
+      : t.party === 'democrat'
+        ? '<span class="pill pill-accent" style="font-size:0.62rem;padding:0.06rem 0.36rem;">民主黨</span>'
+        : `<span class="pill pill-neutral" style="font-size:0.62rem;padding:0.06rem 0.36rem;">${escapeHtml(t.party_zh || '')}</span>`;
+    const holdingTag = t.is_holding ? '<span class="pill pill-warn" style="font-size:0.62rem;padding:0.06rem 0.36rem;">★ 持股</span>' : '';
+    const isBig = (t.value || 0) >= 100000;
+    const priceStr = typeof t.price === 'number' ? `$${t.price.toFixed(2)}` : '--';
+
+    return `
+      <tr class="${t.is_holding ? 'capitol-row-holding' : ''}">
+        <td class="mono" style="font-size:0.76rem;white-space:nowrap;">
+          <div style="font-weight:600;">${escapeHtml(t.pub_date || '--')}</div>
+          <div class="c-muted" style="font-size:0.7rem;">交易 ${escapeHtml(t.tx_date || '--')}</div>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(t.politician)}</div>
+          <div style="display:flex;gap:0.3rem;align-items:center;margin-top:0.18rem;">
+            ${partyBadge}
+            <span class="c-muted" style="font-size:0.7rem;">${escapeHtml(t.chamber_zh || '')}</span>
+          </div>
+        </td>
+        <td>${txPill}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.38rem;flex-wrap:wrap;">
+            <strong class="mono">${escapeHtml(t.ticker)}</strong>
+            ${holdingTag}
+          </div>
+          <div class="c-muted" style="font-size:0.72rem;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(t.issuer_name)}">${escapeHtml(t.issuer_name)}</div>
+        </td>
+        <td class="text-right mono" style="font-weight:${isBig ? '700' : '600'};color:${isBig ? 'var(--warn)' : 'var(--ink)'};">
+          ${escapeHtml(t.value_label || '--')}
+        </td>
+        <td class="text-right mono c-muted">${priceStr}</td>
+        <td class="text-right" style="white-space:nowrap;">
+          <a class="btn btn-secondary btn-sm" href="${escapeHtml(t.trade_url || 'https://www.capitoltrades.com/')}" target="_blank" rel="noopener">詳情 ↗</a>
+          ${t.filing_url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(t.filing_url)}" target="_blank" rel="noopener" title="官方申報書 PDF">PDF</a>` : ''}
+        </td>
+      </tr>`;
+  }).join('');
+}
+
 async function loadReport() {
   $('reportTime').textContent = '載入晨報中...';
   try {
@@ -812,6 +944,7 @@ async function loadReport() {
       $('verdictRightPill').innerHTML = sr.pyramid && sr.pyramid.triggered
         ? `<span class="pill pill-loss">0050 觸發加碼 +NT$${sr.pyramid.suggested_amount.toLocaleString()}</span>`
         : `<span class="pill pill-gain">0050 維持觀望紀律</span>`;
+      renderCapitolTrades(sr.capitol_trades || null);
       renderDiagnosticsTable(sr.holdings_analysis || []);
       renderNewsFeed(sr.news || {}, sr.holdings_analysis || []);
     } else {
@@ -819,6 +952,7 @@ async function loadReport() {
       $('verdictEmoji').textContent = '📊';
       $('verdictLabel').textContent = '今日投資晨報';
       $('reportPyramid').textContent = data.pyramid_status || '';
+      renderCapitolTrades(null);
       renderDiagnosticsTable([]);
       renderNewsFeed({}, []);
     }
@@ -1558,6 +1692,7 @@ function bindEvents() {
   $('updateBtn').addEventListener('click', updatePrices);
   $('reloadReportBtn').addEventListener('click', loadReport);
   $('copyHoldingsBtn').addEventListener('click', copyHoldingsForSync);
+  $('jumpCapitolTabBtn').addEventListener('click', () => switchBriefingTab('capitol'));
 
   $('autoRefreshBtn').addEventListener('click', () => {
     autoRefresh = !autoRefresh;

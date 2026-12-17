@@ -895,6 +895,86 @@ body {
   color: var(--accent-hover);
 }
 
+.md-report blockquote {
+  margin: 0.7rem 0 0.95rem;
+  padding: 0.78rem 1rem;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+/* Capitol Trades Highlight Components */
+.tab-btn.tab-highlight {
+  color: var(--warn);
+}
+.tab-btn.tab-highlight.active {
+  color: var(--warn);
+  border-bottom-color: var(--warn);
+}
+.tab-btn.tab-highlight .tab-count {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.capitol-alert-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  margin-bottom: 1.05rem;
+  font-size: 0.83rem;
+}
+
+.capitol-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.05rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--warn-soft) 0%, var(--bg) 100%);
+  border: 1px solid var(--warn-border);
+  margin-bottom: 1rem;
+}
+
+.capitol-hero-title {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.capitol-hero-desc {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  margin-top: 0.3rem;
+  max-width: 720px;
+}
+
+.capitol-stats {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+.capitol-row-holding {
+  background: color-mix(in srgb, var(--warn-soft) 55%, transparent);
+}
+
 /* Quantitative Diagnostics Table */
 .table-wrap {
   width: 100%;

@@ -231,6 +231,116 @@ def fetch_congress_trades(ticker, limit=5):
         return []
 
 
+def _format_usd_compact(val):
+    if not isinstance(val, (int, float)) or val <= 0:
+        return "未揭露"
+    if val >= 1_000_000:
+        return f"${val / 1_000_000:.2f}M"
+    if val >= 1_000:
+        return f"${val / 1_000:.0f}K"
+    return f"${val:,.0f}"
+
+
+def fetch_capitol_trades(us_tickers=None, page_size=45):
+    """抓取 Capitol Trades（https://www.capitoltrades.com/）最新美國國會與政商巨頭 STOCK Act 揭露交易。
+    這是各政商巨頭的重點資訊，特別優先標記與目前美股持股相符的交易，以及大額（≥$50K）與科技巨頭標的交易。"""
+    holding_set = {t.upper() for t in (us_tickers or [])}
+    giant_tickers = {
+        "NVDA", "MSFT", "AAPL", "GOOGL", "GOOG", "AMZN", "META", "TSLA",
+        "AVGO", "TSM", "AMD", "PLTR", "KLAC", "SPCX", "ASML", "ORCL", "NFLX", "JPM", "BRK.B",
+    }
+    url = "https://bff.capitoltrades.com/trades"
+    try:
+        resp = _session.get(url, params={"page": 1, "pageSize": page_size}, timeout=15)
+        resp.raise_for_status()
+        raw_list = resp.json().get("data") or []
+    except Exception as e:
+        print(f"  ⚠️ 抓取 Capitol Trades 失敗（{e}），略過這部分")
+        return {
+            "source_url": "https://www.capitoltrades.com/",
+            "fetched_at": datetime.now().isoformat(),
+            "error": str(e),
+            "holding_matches": [],
+            "trades": [],
+            "summary": {"total": 0, "holding_matches": 0, "buys": 0, "sells": 0, "top_tickers": []},
+        }
+
+    parsed = []
+    for item in raw_list:
+        pol = item.get("politician") or {}
+        iss = item.get("issuer") or {}
+        raw_ticker = (iss.get("issuerTicker") or (item.get("asset") or {}).get("assetTicker") or "").strip()
+        ticker = raw_ticker.split(":")[0].upper() if raw_ticker else ""
+        if not ticker:
+            continue
+
+        pol_name = f"{pol.get('firstName', '')} {pol.get('lastName', '')}".strip() or "未知"
+        party_raw = (pol.get("party") or "").lower()
+        party_zh = "共和黨" if party_raw == "republican" else "民主黨" if party_raw == "democrat" else (pol.get("party") or "其他")
+        chamber_raw = (item.get("chamber") or pol.get("chamber") or "").lower()
+        chamber_zh = "參議院" if chamber_raw == "senate" else "眾議院" if chamber_raw == "house" else chamber_raw
+        tx_type = (item.get("txType") or "").lower()
+        tx_zh = "買進" if tx_type == "buy" else "賣出" if tx_type == "sell" else "交換" if tx_type == "exchange" else tx_type
+        value = item.get("value") or 0
+        tx_id = item.get("_txId")
+
+        is_holding = ticker in holding_set
+        is_major = is_holding or (isinstance(value, (int, float)) and value >= 50000) or (ticker in giant_tickers)
+
+        parsed.append({
+            "tx_id": tx_id,
+            "politician": pol_name,
+            "party": party_raw,
+            "party_zh": party_zh,
+            "chamber": chamber_raw,
+            "chamber_zh": chamber_zh,
+            "ticker": ticker,
+            "issuer_name": (iss.get("issuerName") or ticker).strip(),
+            "sector": iss.get("sector") or "",
+            "tx_type": tx_type,
+            "tx_zh": tx_zh,
+            "value": value,
+            "value_label": _format_usd_compact(value),
+            "price": item.get("price"),
+            "tx_date": item.get("txDate") or "",
+            "pub_date": (item.get("pubDate") or "")[:10],
+            "filing_url": item.get("filingURL") or "",
+            "trade_url": f"https://www.capitoltrades.com/trades/{tx_id}" if tx_id else "https://www.capitoltrades.com/trades",
+            "is_holding": is_holding,
+            "is_major": is_major,
+        })
+
+    holding_matches = [t for t in parsed if t["is_holding"]]
+    buys = sum(1 for t in parsed if t["tx_type"] == "buy")
+    sells = sum(1 for t in parsed if t["tx_type"] == "sell")
+
+    ticker_counts = {}
+    for t in parsed:
+        ticker_counts[t["ticker"]] = ticker_counts.get(t["ticker"], 0) + 1
+    top_tickers = [k for k, _ in sorted(ticker_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:6]]
+
+    # 排序：持股相符最優先，其次依揭露日與金額排序，取前 25 筆供報告與前端顯示
+    sorted_trades = sorted(
+        parsed,
+        key=lambda t: (not t["is_holding"], not t["is_major"], -(t["value"] or 0)),
+    )[:25]
+
+    print(f"🏛️ Capitol Trades 抓取成功：共 {len(parsed)} 筆（持股相符 {len(holding_matches)} 筆，買進 {buys} / 賣出 {sells}）")
+    return {
+        "source_url": "https://www.capitoltrades.com/",
+        "fetched_at": datetime.now().isoformat(),
+        "holding_matches": holding_matches,
+        "trades": sorted_trades,
+        "summary": {
+            "total": len(parsed),
+            "holding_matches": len(holding_matches),
+            "buys": buys,
+            "sells": sells,
+            "top_tickers": top_tickers,
+        },
+    }
+
+
 # ==================== 免費即時新聞抓取（Google News RSS） ====================
 
 def fetch_google_news_rss(query, lang="zh-TW", limit=4):
@@ -474,7 +584,7 @@ def compute_holding_grade(profit_pct, ret_5d):
     return grade, score
 
 
-def build_structured_report(market_data, news, fx_rate, cash_twd):
+def build_structured_report(market_data, news, fx_rate, cash_twd, capitol_trades=None):
     """產出完整的結構化量化分析與判斷，確保前端隨時都能呈現深度詳細資訊。"""
     holdings_analysis = []
     total_cost_twd = 0.0
@@ -593,6 +703,12 @@ def build_structured_report(market_data, news, fx_rate, cash_twd):
         },
         "holdings_analysis": holdings_analysis,
         "news": news,
+        "capitol_trades": capitol_trades or {
+            "source_url": "https://www.capitoltrades.com/",
+            "holding_matches": [],
+            "trades": [],
+            "summary": {"total": 0, "holding_matches": 0, "buys": 0, "sells": 0, "top_tickers": []},
+        },
     }
 
 
@@ -635,6 +751,30 @@ def build_fallback_markdown(market_data, structured):
             f"｜{h.get('ma_trend', '')}｜{kd_txt} {rsi_txt} {ret5} → {h['discipline_note']}"
         )
 
+    ct = structured.get("capitol_trades") or {}
+    ct_trades = ct.get("trades") or []
+    ct_matches = ct.get("holding_matches") or []
+    ct_lines = []
+    if ct_matches:
+        for t in ct_matches[:5]:
+            price_s = f" @ ${t['price']}" if t.get("price") else ""
+            ct_lines.append(
+                f"- **【⚠️ 與持股直接相關】{t['ticker']}（{t['issuer_name']}）**：{t['politician']}（{t['party_zh']}・{t['chamber_zh']}）"
+                f"於 {t['tx_date']} **{t['tx_zh']} {t['value_label']}**{price_s}（揭露日 {t['pub_date']}） {t['trade_url']}"
+            )
+    for t in ct_trades:
+        if t.get("is_holding"):
+            continue
+        if len(ct_lines) >= 8:
+            break
+        price_s = f" @ ${t['price']}" if t.get("price") else ""
+        ct_lines.append(
+            f"- **{t['ticker']}（{t['issuer_name']}）**：{t['politician']}（{t['party_zh']}・{t['chamber_zh']}）"
+            f"**{t['tx_zh']} {t['value_label']}**{price_s}（交易日 {t['tx_date']}，揭露日 {t['pub_date']}） {t['trade_url']}"
+        )
+    if not ct_lines:
+        ct_lines.append("- 本次尚未抓取到 Capitol Trades 最新揭露紀錄，請點此直接查看官網： https://www.capitoltrades.com/")
+
     news_lines = []
     for item in (structured.get("news", {}).get("macro") or [])[:4]:
         src = f"（{item['source']}）" if item.get("source") else ""
@@ -645,6 +785,10 @@ def build_fallback_markdown(market_data, structured):
     return f"""### 【今日判斷】
 {sent['emoji']} **{sent['label']}**
 目前總資產約 **NT${ps['total_assets_twd']:,}**（持股市值 NT${ps['market_value_twd']:,} ＋ 備用現金 NT${ps['cash_twd']:,}，總報酬率 {'+' if ps['total_return_pct'] >= 0 else ''}{ps['total_return_pct']:.2f}%）。請嚴守既定配置與定期定額紀律，不因短線情緒追高殺低。
+
+### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】
+> **特別註明**：本區資料即時追蹤自 **Capitol Trades**（ https://www.capitoltrades.com/ ），涵蓋美國國會議員與政商巨頭依 STOCK Act 揭露之最新買賣動向，對產業政策與大型科技巨頭資金風向具高度參考價值。
+{chr(10).join(ct_lines)}
 
 ### 【市場摘要】
 {chr(10).join(idx_lines)}
@@ -668,24 +812,31 @@ def _compact_market_summary(market_data, structured):
     indices = {}
     for sym in ["^TWII", "^GSPC", "^IXIC", "^SOX", "^VIX", "TWD=X"]:
         indices[sym] = market_data.get(sym, {})
+    ct = structured.get("capitol_trades") or {}
     return {
         "portfolio_summary": structured["portfolio_summary"],
         "pyramid": structured["pyramid"],
         "indices": indices,
         "holdings": structured["holdings_analysis"],
+        "capitol_trades": {
+            "source_url": ct.get("source_url", "https://www.capitoltrades.com/"),
+            "summary": ct.get("summary", {}),
+            "holding_matches": ct.get("holding_matches", [])[:8],
+            "top_major_trades": (ct.get("trades") or [])[:15],
+        },
         "news": structured["news"],
     }
 
 
 def build_prompt(market_data, structured):
     """建構深度詳細、數據與新聞並重的投資晨報 Prompt。
-    所有即時新聞與技術指標皆已在 Python 端抓好並附上，不需要依賴易撞 429 的 Gemini Search Grounding。"""
+    所有即時新聞、Capitol Trades 政商巨頭交易與技術指標皆已在 Python 端抓好並附上。"""
     ticker_list = " / ".join([h["id"] for h in HOLDINGS_TW] + [h["id"] for h in HOLDINGS_US])
     payload = _compact_market_summary(market_data, structured)
 
     return f"""你是一位資深、保守防禦型的私人財富投資分析師，服務對象是林義凱。
-下方已經為你整理好今日最新抓取的「全球市場指數、各檔持股完整技術指標（均線 MA5/20/60、KD、RSI14、1日/5日/20日漲跌、3個月回撤）、國會交易紀錄，以及今天最新抓取的真實新聞標題」。
-請根據這些真實數據與新聞，撰寫一份**深入、具體、有數據支撐、條理清晰**的每日投資晨報。絕對不要分析或憑空編造不在下方「目前持股」清單裡的股票，也不要編造未提供的新聞。
+下方已經為你整理好今日最新抓取的「全球市場指數、各檔持股完整技術指標（均線 MA5/20/60、KD、RSI14、1日/5日/20日漲跌、3個月回撤）、**Capitol Trades 美國政商巨頭最新揭露交易（特別重要！）**，以及今天最新抓取的真實新聞標題」。
+請根據這些真實數據與新聞，撰寫一份**深入、具體、有數據支撐、條理清晰**的每日投資晨報。絕對不要憑空編造未提供的數據或新聞；個股持股建議僅針對下方「目前持股清單」，但在【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】區塊中，請完整解讀 `capitol_trades` 內的大額與重點巨頭交易。
 
 他的投資原則：
 - 重視下檔風險，不追高，不因短期情緒交易
@@ -696,13 +847,18 @@ def build_prompt(market_data, structured):
 【目前持股清單】
 {ticker_list}
 
-【今日完整數據與即時新聞】
+【今日完整數據、Capitol Trades 巨頭交易與即時新聞】
 {json.dumps(payload, ensure_ascii=False, indent=2)}
 
-請以 Markdown 格式輸出（保留以下小節標題），控制字數在 1300～1800 字，兼顧深度與可讀性：
+請以 Markdown 格式輸出（保留以下小節標題），控制字數在 1500～2000 字，兼顧深度與可讀性：
 
 ### 【今日判斷】
 以 🟢偏多 / 🟡中性 / 🟠謹慎 / 🔴偏空 標示今日市場燈號，並給出 2-3 句高度精煉的核心總結與紀律提醒。
+
+### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】
+（這是使用者特別要求重點追蹤的情報來源：https://www.capitoltrades.com/ ，請務必詳細且醒目整理！）
+1. 若 `capitol_trades.holding_matches` 有任何與目前持股直接相關的交易（例如 SPCX、KLAC 等），請以 **【⚠️ 與持股直接相關】** 置頂強調，列出政商人物姓名、政黨／院別、買進或賣出、金額、交易日與揭露日。
+2. 精選 `capitol_trades.top_major_trades` 中金額最大（如 ≥ $50K、數十萬美元）或涉及大型科技／AI／半導體巨頭（如 MSFT、NVDA、AAPL 等）的關鍵交易，條列說明買賣方向與背後可能的政策／產業風向解讀（純屬公開申報情報追蹤，非跟單建議）。
 
 ### 【市場摘要】
 整理美股三大指數、費半、台股、VIX 恐慌指數與美元/台幣匯率的收盤與漲跌表現，點出當前市場風險情緒（如 VIX 高低、半導體強弱、匯率對美股部位的影響）。
@@ -715,9 +871,6 @@ def build_prompt(market_data, structured):
 
 ### 【焦點新聞與政策動向】
 根據上方 `news`（包含 `holdings`、`macro`、`policy`）整理 3-6 則與持股、半導體/AI 供應鏈、聯準會或川普關稅政策最相關的重點新聞，說明可能對目前投資組合造成的潛在影響方向（只做情境分析與風險提醒，不鼓勵頻繁進出）。若 `news` 為空則簡要說明今日暫無外部新聞摘要。
-
-### 【國會議員交易動向】
-檢查各持股是否有 `congress_trades`，若有則條列說明；若無則簡潔寫「近期無國會議員申報交易資料」。
 
 請使用繁體中文，語氣沉穩專業、客觀數據導向。
 """
@@ -888,13 +1041,17 @@ def main():
         except Exception as e:
             market_data[sym] = {"error": str(e)}
 
-    # 4. 免費即時新聞抓取（Google News RSS）
+    # 4. 免費即時新聞抓取（Google News RSS）+ Capitol Trades 政商巨頭交易情報
     print("📰 正在抓取即時新聞（Google News RSS）...")
     news = collect_all_news(HOLDINGS_TW, HOLDINGS_US)
 
+    print("🏛️ 正在抓取 Capitol Trades 政商巨頭最新揭露交易...")
+    us_ticker_ids = [h["id"] for h in HOLDINGS_US]
+    capitol_trades = fetch_capitol_trades(us_tickers=us_ticker_ids, page_size=45)
+
     # 5. 結構化量化分析與總資產更新
     fx_rate = (market_data.get("TWD=X") or {}).get("close") or 32.5
-    structured = build_structured_report(market_data, news, fx_rate, CASH_TWD)
+    structured = build_structured_report(market_data, news, fx_rate, CASH_TWD, capitol_trades=capitol_trades)
     ps = structured["portfolio_summary"]
     try:
         update_asset_history(ps["total_assets_twd"], ps["market_value_twd"], CASH_TWD)
