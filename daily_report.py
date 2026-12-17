@@ -1,8 +1,8 @@
 """
-每日投資晨報產生器
-資料來源：FinMind（台股）+ Yahoo Finance（美股/匯率）
-分析引擎：Gemini API
-輸出：report.json（給網站前端讀取顯示）
+每日投資晨報產生器（升級版）
+資料來源：FinMind（台股）+ Yahoo Finance（美股/大盤指數/匯率）+ Google News RSS（免費即時新聞）
+分析引擎：量化技術指標引擎 + Gemini API（含多模型備援與自動降級報告）
+輸出：report.json、asset_history.json（給網站前端讀取顯示）
 
 使用方式：
 1. pip install requests
@@ -15,29 +15,27 @@ import os
 import json
 import time
 import random
+import urllib.parse
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 FINMIND_TOKEN = os.environ.get("FINMIND_TOKEN", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-# Disclosed Capitol：追蹤美國國會議員／行政部門（含川普）依STOCK Act公開申報的股票交易，
-# 免費金鑰到 https://www.disclosedcapitol.com/signup 申請。沒設定就自動略過這部分，不影響其他內容。
 DISCLOSED_CAPITOL_API_KEY = os.environ.get("DISCLOSED_CAPITOL_API_KEY", "")
 
-# Yahoo Finance 對沒有瀏覽器標頭、或來自雲端主機（如 GitHub Actions）的請求
-# 容易回傳 429 Too Many Requests，因此統一用一個帶標頭的 Session，
-# 並在每次呼叫之間加入隨機延遲、失敗時自動重試。
 YAHOO_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
     "Accept": "application/json",
 }
 _session = requests.Session()
 _session.headers.update(YAHOO_HEADERS)
 
-# ---- 持股設定（保底預設值：只有在 holdings.json 不存在或讀取失敗時才會用到）----
-# 網頁每次新增/編輯/刪除持股時，會自動透過GitHub API把最新持股寫進 holdings.json，
-# 正常情況下下面這份不需要手動改；只有在還沒設定同步、或同步失敗時才會用到這份保底資料。
+# ---- 持股設定（保底預設值）----
 _DEFAULT_HOLDINGS_TW = [
     {"id": "0050",  "name": "元大台灣50",     "shares": 5990,  "buy_price": 102.54},
     {"id": "00646", "name": "元大S&P500",     "shares": 4000,  "buy_price": 60.28},
@@ -52,7 +50,8 @@ _DEFAULT_HOLDINGS_US = [
 _DEFAULT_CASH_TWD = 85116
 
 HOLDINGS_FILE = "holdings.json"
-HOLDINGS_JSON_ENV = "HOLDINGS_JSON"  # 對應 daily-report.yml 裡的 ${{ vars.HOLDINGS_JSON }}
+HOLDINGS_JSON_ENV = "HOLDINGS_JSON"
+ASSET_HISTORY_FILE = "asset_history.json"
 
 
 def _normalize_holdings(raw, cash, source_label):
@@ -72,13 +71,7 @@ def _normalize_holdings(raw, cash, source_label):
 
 
 def load_holdings():
-    """持股來源優先順序：
-    1. HOLDINGS_JSON 環境變數（來自 GitHub repo 的 Repository Variables，
-       你在網頁上按「複製持股設定」貼過去的——這是唯一會反映你「目前真正持有」的來源，
-       不會分析你已經賣掉的舊持股，也不會漏掉剛買的新持股）
-    2. holdings.json 檔案（保留舊機制相容，目前網頁沒有自動寫入這個檔案）
-    3. 內建保底值（上面兩個都沒有時才會用到，多半代表你還沒同步過）
-    回傳 (holdings_tw, holdings_us, cash_twd)。"""
+    """持股來源優先順序：HOLDINGS_JSON 環境變數 > holdings.json > 內建保底值。"""
     env_json = os.environ.get(HOLDINGS_JSON_ENV, "").strip()
     if env_json:
         try:
@@ -105,16 +98,17 @@ def load_holdings():
         except Exception as e:
             print(f"⚠️ 讀取 holdings.json 失敗（{e}），改用內建保底持股")
     else:
-        print("ℹ️ 尚未設定 HOLDINGS_JSON 變數、也沒有 holdings.json，使用內建保底持股"
-              "（記得去網頁按「複製持股設定」同步一次）")
+        print("ℹ️ 尚未設定 HOLDINGS_JSON 變數、也沒有 holdings.json，使用內建保底持股")
     return _DEFAULT_HOLDINGS_TW, _DEFAULT_HOLDINGS_US, _DEFAULT_CASH_TWD
 
 
 HOLDINGS_TW, HOLDINGS_US, CASH_TWD = load_holdings()
 
 
-def fetch_finmind_price(stock_id, days=90):
-    """抓取台股日線資料（含日K計算所需的高低收）"""
+# ==================== 市場資料抓取 ====================
+
+def fetch_finmind_price(stock_id, days=120):
+    """抓取台股日線資料（含計算 MA60 / KD / RSI 所需的高低收）"""
     url = "https://api.finmindtrade.com/api/v4/data"
     start_date = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
     params = {
@@ -128,33 +122,32 @@ def fetch_finmind_price(stock_id, days=90):
     return resp.json().get("data", [])
 
 
-def calc_kd(rows, n=9):
-    """標準 KD(9,3,3)，rows 需含 max/min/close 欄位（依日期升序）"""
-    if len(rows) < n:
-        return None
-    k = d = 50.0
-    for i in range(n - 1, len(rows)):
-        window = rows[i - n + 1: i + 1]
-        h9 = max(r["max"] for r in window)
-        l9 = min(r["min"] for r in window)
-        close = rows[i]["close"]
-        rsv = 50.0 if h9 == l9 else (close - l9) / (h9 - l9) * 100
-        k = (2 / 3) * k + (1 / 3) * rsv
-        d = (2 / 3) * d + (1 / 3) * k
-    return round(k, 1)
-
-
-def fetch_yahoo_quote(symbol, max_retries=3):
-    """抓取即時報價，失敗（含429）時自動重試並延長等待時間"""
+def fetch_yahoo_quote_detail(symbol, max_retries=3):
+    """抓取即時報價與前日收盤（計算單日漲跌與漲跌幅），失敗時自動重試。"""
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
     last_error = None
     for attempt in range(max_retries):
+        resp = None
         try:
             resp = _session.get(url, params={"interval": "1d", "range": "5d"}, timeout=15)
             resp.raise_for_status()
             data = resp.json()
-            time.sleep(random.uniform(1.0, 2.0))
-            return data["chart"]["result"][0]["meta"]["regularMarketPrice"]
+            time.sleep(random.uniform(0.8, 1.6))
+            result = data["chart"]["result"][0]
+            meta = result.get("meta", {})
+            close = meta.get("regularMarketPrice")
+            closes = [c for c in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+            prev_close = meta.get("chartPreviousClose")
+            if len(closes) >= 2:
+                prev_close = closes[-2]
+            change = round(close - prev_close, 4) if (close is not None and prev_close) else None
+            change_pct = round((change / prev_close) * 100, 2) if (change is not None and prev_close) else None
+            return {
+                "close": round(close, 4) if isinstance(close, (int, float)) else close,
+                "prev_close": round(prev_close, 4) if isinstance(prev_close, (int, float)) else prev_close,
+                "change": round(change, 4) if change is not None else None,
+                "change_pct": change_pct,
+            }
         except requests.exceptions.HTTPError as e:
             last_error = e
             if resp is not None and resp.status_code == 429:
@@ -170,15 +163,16 @@ def fetch_yahoo_quote(symbol, max_retries=3):
 
 
 def fetch_yahoo_history(symbol, max_retries=3):
-    """抓取美股近3個月完整OHLC歷史資料，供網頁K線圖使用（格式對齊 report.json 的 history 欄位）"""
+    """抓取美股近4個月完整OHLC歷史資料，供技術指標計算與網頁K線圖使用。"""
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
     last_error = None
     for attempt in range(max_retries):
+        resp = None
         try:
-            resp = _session.get(url, params={"interval": "1d", "range": "3mo"}, timeout=15)
+            resp = _session.get(url, params={"interval": "1d", "range": "4mo"}, timeout=15)
             resp.raise_for_status()
             data = resp.json()
-            time.sleep(random.uniform(1.0, 2.0))
+            time.sleep(random.uniform(0.8, 1.6))
             result = data["chart"]["result"][0]
             ts = result.get("timestamp", [])
             q = result["indicators"]["quote"][0]
@@ -187,13 +181,13 @@ def fetch_yahoo_history(symbol, max_retries=3):
                 if q["close"][i] is None:
                     continue
                 rows.append({
-                    "date": datetime.utcfromtimestamp(ts[i]).strftime("%Y-%m-%d"),
-                    "open": q["open"][i],
-                    "high": q["high"][i],
-                    "low": q["low"][i],
-                    "close": q["close"][i],
+                    "date": datetime.fromtimestamp(ts[i], tz=timezone.utc).strftime("%Y-%m-%d"),
+                    "open": round(q["open"][i], 4) if q["open"][i] is not None else q["close"][i],
+                    "high": round(q["high"][i], 4) if q["high"][i] is not None else q["close"][i],
+                    "low": round(q["low"][i], 4) if q["low"][i] is not None else q["close"][i],
+                    "close": round(q["close"][i], 4),
                 })
-            return rows
+            return rows[-90:]
         except requests.exceptions.HTTPError as e:
             last_error = e
             if resp is not None and resp.status_code == 429:
@@ -208,9 +202,7 @@ def fetch_yahoo_history(symbol, max_retries=3):
 
 
 def fetch_congress_trades(ticker, limit=5):
-    """查詢美股上，國會議員/行政部門（含川普等，依 STOCK Act 公開揭露）對這檔股票的近期交易。
-    資料來源：Disclosed Capitol API。沒設定金鑰、或查詢失敗，都直接回傳空清單，
-    不會讓整個晨報產生失敗——這一塊是加值資訊，不是關鍵路徑。"""
+    """查詢美股國會議員/行政部門公開申報交易（Disclosed Capitol API）。"""
     if not DISCLOSED_CAPITOL_API_KEY:
         return []
     try:
@@ -239,6 +231,196 @@ def fetch_congress_trades(ticker, limit=5):
         return []
 
 
+# ==================== 免費即時新聞抓取（Google News RSS） ====================
+
+def fetch_google_news_rss(query, lang="zh-TW", limit=4):
+    """透過 Google News RSS 免費抓取最新新聞（不需 API Key，穩定支援 GitHub Actions）。"""
+    try:
+        if lang == "zh-TW":
+            hl, gl, ceid = "zh-TW", "TW", "TW:zh-Hant"
+        else:
+            hl, gl, ceid = "en-US", "US", "US:en"
+        q = urllib.parse.quote(query)
+        url = f"https://news.google.com/rss/search?q={q}&hl={hl}&gl={gl}&ceid={ceid}"
+        resp = requests.get(
+            url,
+            headers={"User-Agent": YAHOO_HEADERS["User-Agent"]},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        root = ET.fromstring(resp.content)
+        items = []
+        for item in root.findall("./channel/item")[:limit]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_raw = (item.findtext("pubDate") or "").strip()
+            source_el = item.find("source")
+            source = source_el.text.strip() if (source_el is not None and source_el.text) else ""
+            # 去掉結尾重複的 " - 來源名稱"
+            if source and title.endswith(f" - {source}"):
+                title = title[: -(len(source) + 3)].strip()
+            pub_date = ""
+            if pub_raw:
+                try:
+                    dt = parsedate_to_datetime(pub_raw)
+                    pub_date = dt.strftime("%Y-%m-%d %H:%M")
+                except Exception:
+                    pub_date = pub_raw[:16]
+            if title:
+                items.append({
+                    "title": title,
+                    "source": source,
+                    "published": pub_date,
+                    "link": link,
+                })
+        return items
+    except Exception as e:
+        print(f"  RSS 新聞抓取略過（{query}）：{e}")
+        return []
+
+
+def collect_all_news(holdings_tw, holdings_us):
+    """整理持股相關新聞、本週焦點總經新聞、川普政策動向，供 AI 深度分析與前端新聞卡片使用。"""
+    news = {
+        "holdings": {},
+        "macro": [],
+        "policy": [],
+    }
+    for h in holdings_tw:
+        q = f"{h['id']} {h['name']} when:7d"
+        items = fetch_google_news_rss(q, lang="zh-TW", limit=3)
+        if items:
+            news["holdings"][h["id"]] = items
+        time.sleep(1.2)
+
+    for h in holdings_us:
+        q = f"{h['id']} {h['name']} stock when:7d"
+        items = fetch_google_news_rss(q, lang="en-US", limit=3)
+        if items:
+            news["holdings"][h["id"]] = items
+        time.sleep(1.2)
+
+    news["macro"] = fetch_google_news_rss("台股 美股 半導體 AI 聯準會 when:7d", lang="zh-TW", limit=6)
+    time.sleep(1.2)
+    news["policy"] = fetch_google_news_rss("川普 關稅 股市 經濟政策 when:7d", lang="zh-TW", limit=4)
+    return news
+
+
+# ==================== 技術指標引擎 ====================
+
+def calc_kd_detail(history, n=9):
+    """計算標準 KD(9,3,3)，回傳最新 K/D 與前一日 K/D 及交叉訊號。"""
+    if not history or len(history) < n:
+        return None
+    k = d = 50.0
+    prev_k = prev_d = None
+    for i in range(n - 1, len(history)):
+        window = history[i - n + 1 : i + 1]
+        h9 = max(r["high"] for r in window if r.get("high") is not None)
+        l9 = min(r["low"] for r in window if r.get("low") is not None)
+        close = history[i]["close"]
+        rsv = 50.0 if h9 == l9 else (close - l9) / (h9 - l9) * 100.0
+        prev_k, prev_d = k, d
+        k = (2.0 / 3.0) * k + (1.0 / 3.0) * rsv
+        d = (2.0 / 3.0) * d + (1.0 / 3.0) * k
+
+    signal = "K = D"
+    if prev_k is not None and prev_d is not None:
+        if prev_k <= prev_d and k > d:
+            signal = "黃金交叉"
+        elif prev_k >= prev_d and k < d:
+            signal = "死亡交叉"
+        elif k > d:
+            signal = "K > D 偏多"
+        elif k < d:
+            signal = "K < D 偏空"
+    return {
+        "k": round(k, 1),
+        "d": round(d, 1),
+        "prev_k": round(prev_k, 1) if prev_k is not None else None,
+        "prev_d": round(prev_d, 1) if prev_d is not None else None,
+        "signal": signal,
+    }
+
+
+def calc_rsi(closes, period=14):
+    """計算標準 Wilder RSI(14)。"""
+    if len(closes) < period + 1:
+        return None
+    gains, losses = [], []
+    for i in range(1, len(closes)):
+        diff = closes[i] - closes[i - 1]
+        gains.append(max(diff, 0.0))
+        losses.append(max(-diff, 0.0))
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+    for i in range(period, len(gains)):
+        avg_gain = (avg_gain * (period - 1) + gains[i]) / period
+        avg_loss = (avg_loss * (period - 1) + losses[i]) / period
+    if avg_loss == 0:
+        return 100.0
+    rs = avg_gain / avg_loss
+    return round(100.0 - (100.0 / (1.0 + rs)), 1)
+
+
+def compute_technicals(history):
+    """由日線 OHLC 計算完整技術指標（均線、動能、RSI、KD、區間高低點）。"""
+    if not history:
+        return {}
+    closes = [r["close"] for r in history if r.get("close") is not None]
+    highs = [r["high"] for r in history if r.get("high") is not None]
+    lows = [r["low"] for r in history if r.get("low") is not None]
+    if not closes:
+        return {}
+
+    latest = closes[-1]
+    prev = closes[-2] if len(closes) >= 2 else None
+    change = round(latest - prev, 4) if prev else None
+    change_pct = round((change / prev) * 100, 2) if (change is not None and prev) else None
+    ret_5d = round(((latest - closes[-6]) / closes[-6]) * 100, 2) if len(closes) >= 6 and closes[-6] else None
+    ret_20d = round(((latest - closes[-21]) / closes[-21]) * 100, 2) if len(closes) >= 21 and closes[-21] else None
+
+    ma5 = round(sum(closes[-5:]) / 5, 2) if len(closes) >= 5 else None
+    ma20 = round(sum(closes[-20:]) / 20, 2) if len(closes) >= 20 else None
+    ma60 = round(sum(closes[-60:]) / 60, 2) if len(closes) >= 60 else None
+
+    ma_trend = "資料不足"
+    if ma5 and ma20 and ma60:
+        if latest > ma5 > ma20 > ma60:
+            ma_trend = "多頭排列"
+        elif latest < ma5 < ma20 < ma60:
+            ma_trend = "空頭排列"
+        elif latest >= ma20:
+            ma_trend = "站上月線偏多"
+        else:
+            ma_trend = "月線下整理"
+    elif ma5 and ma20:
+        ma_trend = "站上月線偏多" if latest >= ma20 else "月線下整理"
+
+    kd = calc_kd_detail(history, n=9)
+    rsi14 = calc_rsi(closes, 14)
+    high_3m = round(max(highs), 2) if highs else None
+    low_3m = round(min(lows), 2) if lows else None
+    drawdown = round(((latest - high_3m) / high_3m) * 100, 2) if high_3m else None
+
+    return {
+        "prev_close": round(prev, 4) if prev else None,
+        "change": change,
+        "change_pct": change_pct,
+        "ret_5d": ret_5d,
+        "ret_20d": ret_20d,
+        "ma5": ma5,
+        "ma20": ma20,
+        "ma60": ma60,
+        "ma_trend": ma_trend,
+        "rsi14": rsi14,
+        "kd": kd,
+        "high_3m": high_3m,
+        "low_3m": low_3m,
+        "drawdown_from_3m_high": drawdown,
+    }
+
+
 def pyramid_suggestion(k_value):
     if k_value is None:
         return "K值資料不足，暫無法判斷"
@@ -253,126 +435,318 @@ def pyramid_suggestion(k_value):
     return f"K={k_value}（≥50）→ 高掛免戰牌，一張不追，維持定期定額"
 
 
-def _market_data_summary(market_data):
-    """AI寫分析只需要現價/成本/K值/錯誤/國會交易這些精簡數字，
-    不需要每檔股票90天的完整K線history（那是給網頁畫圖用的）。
-    去掉history欄位能大幅縮小prompt大小：一來降低token用量、減少撞429的機率，
-    二來避免部分新模型在超大prompt下把輸出額度都耗在內部思考，導致最後生不出真正的回答文字。"""
-    summary = {}
-    for key, entry in market_data.items():
-        if isinstance(entry, dict):
-            summary[key] = {k: v for k, v in entry.items() if k != "history"}
-        else:
-            summary[key] = entry
-    return summary
-
-
-def build_prompt(market_data, allow_search=True):
-    """依你的投資者設定檔組出 prompt。
-    持股代號從 HOLDINGS_TW/HOLDINGS_US 動態組出——這兩份清單是由 load_holdings() 決定的
-    （優先讀你在網頁上設定、同步過來的持股；沒有同步過就用內建保底清單），
-    所以只要你有做「複製持股設定」同步，這裡分析的就一定是你目前真正持有的股票，
-    不會出現已經賣掉的舊持股，也不會漏掉剛買的新持股。
-
-    allow_search=True（主要回合）：完整版，開啟Google搜尋grounding，會搜尋新聞/意見領袖動向。
-    allow_search=False（備援回合）：簡化版，完全拿掉所有要求「搜尋」的段落。
-    重要：這兩種prompt文字內容不同，不是只靠toolConfig擋——因為實測發現，
-    即使備援回合的API請求裡完全沒帶搜尋工具、也設了toolConfig:NONE，
-    只要prompt文字裡還寫著「請搜尋…」，部分模型還是會嘗試觸發搜尋動作，
-    導致finishReason=MALFORMED_FUNCTION_CALL、內容整個空白。
-    所以備援回合必須換一份完全不提「搜尋」兩個字的prompt，而不是只靠參數擋。"""
-    ticker_list = "/".join([h["id"] for h in HOLDINGS_TW] + [h["id"] for h in HOLDINGS_US])
-    market_data_for_prompt = _market_data_summary(market_data)
-
-    if allow_search:
-        intro = "你有Google搜尋工具可以查詢當下最新的新聞，請務必先搜尋今天/近期的真實新聞再回答，不要只憑舊有知識瞎猜"
-        news_blocks = """
-【持股相關新聞】搜尋並列出今天跟「目前持股」清單裡每一檔直接相關的新聞（若某檔今天沒有重大新聞可省略不寫，不要硬湊，也不要提清單外的股票）。
-
-【本週/本月焦點新聞】搜尋近一週、近一月與股市或半導體/AI/美股大盤/台股大盤相關產業最熱門的重點新聞（例如：Fed利率決策、地緣政治、半導體法案、AI晶片需求、大型科技公司財報等），挑2-4則最重要的簡述。
-
-【總經與意見領袖動向】搜尋以下兩個來源近期（優先近1-3天，其次近1週）的公開發言，分別條列：
-1. 川普（Donald Trump）— 近期跟總體經濟/股市/貿易關稅/產業政策相關的公開發言或政策動向，摘要重點並說明可能影響的產業或市場方向。
-2. Serenity（X帳號 @aleabitoreddit，AI/半導體供應鏈分析型KOL）— 近期發文或在會議/訪談上提到的個股觀點，明確列出「看多（做多/加碼）」的股票代號有哪些、「看空（做空/看衰）」的股票代號有哪些，並用一句話摘要他的理由。
-規則：只寫你搜尋到、有實際依據的內容，用你自己的話摘要不要整段照抄；如果某個來源這幾天查不到新的相關發言，就寫「近期查無新發言」，絕對不要編造引言或編造他們沒說過的股票代號。這只是市場意見/輿情參考，不代表本報告或林義凱的立場，也不是投資建議。
-"""
-        trend_block = "【趨勢變化與可能影響】根據以上新聞與意見領袖動向，探討可能出現的趨勢變化，並說明對他「目前持股」組合可能的影響方向——只做情境分析與風險提醒，不做加碼/停利等具體操作建議。\n\n"
-        style_hint = "搜尋後輸出今日投資晨報"
-        length_hint = "控制在1200字內（不含來源清單）"
+def pyramid_detail(k_value, cash_twd):
+    if k_value is None:
+        return {"triggered": False, "tier": "無資料", "suggested_amount": 0, "message": pyramid_suggestion(None), "cash_after": cash_twd}
+    if k_value < 20:
+        amt, tier = 50000, "K < 20（極端恐慌）"
+    elif k_value < 30:
+        amt, tier = 30000, "K < 30（顯著超賣）"
+    elif k_value < 40:
+        amt, tier = 20000, "K < 40（弱勢回檔）"
+    elif k_value < 50:
+        amt, tier = 10000, "K < 50（輕度回檔）"
     else:
-        intro = "這次沒有提供任何搜尋工具給你，你絕對不能嘗試搜尋、瀏覽網頁或呼叫任何函式／工具，只能根據下方market_data裡的數據進行分析與撰寫"
-        news_blocks = """
-【持股相關新聞】（本次為純數據分析模式，未啟用即時新聞搜尋，此區塊略過）
+        amt, tier = 0, "K ≥ 50（觀望區）"
+    return {
+        "triggered": amt > 0,
+        "tier": tier,
+        "k_value": k_value,
+        "suggested_amount": amt,
+        "cash_available": cash_twd,
+        "cash_after": max(0, cash_twd - amt),
+        "message": pyramid_suggestion(k_value),
+    }
 
-【本週/本月焦點新聞】（本次為純數據分析模式，未啟用即時新聞搜尋，此區塊略過）
 
-【總經與意見領袖動向】（本次為純數據分析模式，未啟用即時新聞搜尋，此區塊略過）
+def compute_holding_grade(profit_pct, ret_5d):
+    r_score = max(0.0, min(100.0, (profit_pct + 20.0) / 60.0 * 100.0))
+    m_score = max(0.0, min(100.0, ((ret_5d or 0.0) + 10.0) / 20.0 * 100.0))
+    score = round(r_score * 0.6 + m_score * 0.4)
+    if score >= 80:
+        grade = "S"
+    elif score >= 65:
+        grade = "A"
+    elif score >= 45:
+        grade = "B"
+    else:
+        grade = "C"
+    return grade, score
+
+
+def build_structured_report(market_data, news, fx_rate, cash_twd):
+    """產出完整的結構化量化分析與判斷，確保前端隨時都能呈現深度詳細資訊。"""
+    holdings_analysis = []
+    total_cost_twd = 0.0
+    total_mv_twd = 0.0
+
+    all_holdings = [(h, "TWD") for h in HOLDINGS_TW] + [(h, "USD") for h in HOLDINGS_US]
+    for h, cur in all_holdings:
+        entry = market_data.get(h["id"], {})
+        close = entry.get("close")
+        buy_price = h["buy_price"]
+        shares = h["shares"]
+        tech = entry.get("technicals") or {}
+        if isinstance(close, (int, float)):
+            mult = fx_rate if cur == "USD" else 1.0
+            cost_twd = buy_price * shares * mult
+            mv_twd = close * shares * mult
+            pnl_twd = mv_twd - cost_twd
+            profit_pct = ((close - buy_price) / buy_price * 100.0) if buy_price else 0.0
+            total_cost_twd += cost_twd
+            total_mv_twd += mv_twd
+            grade, score = compute_holding_grade(profit_pct, tech.get("ret_5d"))
+
+            kd = tech.get("kd") or {}
+            k_val = kd.get("k")
+            # 依保守防禦紀律給出具體診斷短評
+            notes = []
+            if h["id"] == "0050" and k_val is not None and k_val < 50:
+                notes.append(f"日K={k_val} 觸發金字塔加碼區間，可依紀律分批動用備用金")
+            elif tech.get("ma_trend") == "多頭排列":
+                notes.append("均線呈多頭排列，維持原定配置與定期定額即可，不追高")
+            elif tech.get("ma_trend") == "空頭排列":
+                notes.append("均線偏弱呈空頭排列，嚴守不攤平情緒紀律，靜待築底訊號")
+            elif profit_pct < -10:
+                notes.append("帳面回檔較深，聚焦長期核心價值，避免恐慌殺低")
+            elif profit_pct > 15:
+                notes.append("帳面獲利穩健，續抱參與長期複利")
+            else:
+                notes.append("波動落於常態區間，維持既定紀律續抱觀察")
+
+            if kd.get("signal") == "黃金交叉":
+                notes.append("KD 剛出現黃金交叉，短線動能轉強")
+            elif kd.get("signal") == "死亡交叉":
+                notes.append("KD 出現死亡交叉，留意短線震盪")
+            elif tech.get("rsi14") is not None and tech["rsi14"] < 30:
+                notes.append(f"RSI(14)={tech['rsi14']} 進入超賣區")
+            elif tech.get("rsi14") is not None and tech["rsi14"] > 70:
+                notes.append(f"RSI(14)={tech['rsi14']} 偏熱切勿追價")
+
+            holdings_analysis.append({
+                "id": h["id"],
+                "name": h["name"],
+                "currency": cur,
+                "shares": shares,
+                "buy_price": buy_price,
+                "close": close,
+                "market_value_twd": round(mv_twd),
+                "pnl_twd": round(pnl_twd),
+                "profit_pct": round(profit_pct, 2),
+                "grade": grade,
+                "score": score,
+                "change_pct": tech.get("change_pct"),
+                "ret_5d": tech.get("ret_5d"),
+                "ret_20d": tech.get("ret_20d"),
+                "ma5": tech.get("ma5"),
+                "ma20": tech.get("ma20"),
+                "ma60": tech.get("ma60"),
+                "ma_trend": tech.get("ma_trend"),
+                "rsi14": tech.get("rsi14"),
+                "k_value": k_val,
+                "d_value": kd.get("d"),
+                "kd_signal": kd.get("signal"),
+                "drawdown_from_3m_high": tech.get("drawdown_from_3m_high"),
+                "congress_trades": entry.get("congress_trades", []),
+                "discipline_note": "；".join(notes),
+            })
+        else:
+            holdings_analysis.append({
+                "id": h["id"],
+                "name": h["name"],
+                "currency": cur,
+                "shares": shares,
+                "buy_price": buy_price,
+                "error": entry.get("error", "資料抓取失敗"),
+                "discipline_note": "今日資料抓取失敗，暫無法進行技術面診斷。",
+            })
+
+    total_assets = total_mv_twd + cash_twd
+    for item in holdings_analysis:
+        if "market_value_twd" in item and total_assets > 0:
+            item["weight_pct"] = round(item["market_value_twd"] / total_assets * 100, 1)
+
+    # 計算整體市場燈號（VIX + 0050 K值 + 大盤漲跌）
+    vix = (market_data.get("^VIX") or {}).get("close")
+    k0050 = (market_data.get("0050") or {}).get("k_value")
+    if (vix is not None and vix >= 28) or (k0050 is not None and k0050 < 20):
+        sentiment = {"level": "caution_high", "emoji": "🔴", "label": "高度警戒 / 恐慌佈局區", "tone": "loss"}
+    elif (vix is not None and vix >= 20) or (k0050 is not None and k0050 < 40):
+        sentiment = {"level": "caution", "emoji": "🟠", "label": "謹慎防禦", "tone": "warn"}
+    elif vix is not None and vix < 15 and (k0050 is None or k0050 >= 65):
+        sentiment = {"level": "bullish", "emoji": "🟢", "label": "偏多穩定（切勿追高）", "tone": "gain"}
+    else:
+        sentiment = {"level": "neutral", "emoji": "🟡", "label": "中性震盪", "tone": "accent"}
+
+    k_val_0050 = market_data.get("0050", {}).get("k_value")
+    return {
+        "sentiment": sentiment,
+        "pyramid": pyramid_detail(k_val_0050, cash_twd),
+        "portfolio_summary": {
+            "total_cost_twd": round(total_cost_twd),
+            "market_value_twd": round(total_mv_twd),
+            "cash_twd": round(cash_twd),
+            "total_assets_twd": round(total_assets),
+            "total_pnl_twd": round(total_mv_twd - total_cost_twd),
+            "total_return_pct": round(((total_mv_twd - total_cost_twd) / total_cost_twd * 100), 2) if total_cost_twd else 0.0,
+            "fx_rate": round(fx_rate, 3),
+        },
+        "holdings_analysis": holdings_analysis,
+        "news": news,
+    }
+
+
+def build_fallback_markdown(market_data, structured):
+    """當 Gemini API 因 429/503/逾時暫時不可用時，自動產出結構完整、數據詳盡的防禦型晨報。"""
+    ps = structured["portfolio_summary"]
+    sent = structured["sentiment"]
+    pyr = structured["pyramid"]
+
+    idx_map = [
+        ("^TWII", "台股加權指數"),
+        ("^GSPC", "標普 500"),
+        ("^IXIC", "那斯達克"),
+        ("^SOX", "費城半導體"),
+        ("^VIX", "VIX 恐慌指數"),
+        ("TWD=X", "美元／台幣匯率"),
+    ]
+    idx_lines = []
+    for sym, label in idx_map:
+        d = market_data.get(sym) or {}
+        if isinstance(d.get("close"), (int, float)):
+            chg = d.get("change_pct")
+            chg_str = f"（{'+' if chg >= 0 else ''}{chg:.2f}%）" if isinstance(chg, (int, float)) else ""
+            idx_lines.append(f"- **{label} ({sym})**：{d['close']:,.2f} {chg_str}")
+        else:
+            idx_lines.append(f"- **{label} ({sym})**：暫無資料")
+
+    holding_lines = []
+    for h in structured["holdings_analysis"]:
+        if "error" in h:
+            holding_lines.append(f"- **{h['id']} {h['name']}**：今日資料抓取失敗，暫無法分析。")
+            continue
+        cur_p = f"${h['close']}" if h["currency"] == "USD" else f"NT${h['close']}"
+        buy_p = f"${h['buy_price']}" if h["currency"] == "USD" else f"NT${h['buy_price']}"
+        kd_txt = f"KD({h['k_value']}/{h['d_value']}，{h['kd_signal']})" if h.get("k_value") is not None else "KD資料不足"
+        rsi_txt = f"RSI {h['rsi14']}" if h.get("rsi14") is not None else ""
+        ret5 = f"5日 {'+' if h['ret_5d'] >= 0 else ''}{h['ret_5d']}%" if h.get("ret_5d") is not None else ""
+        holding_lines.append(
+            f"- **{h['id']} {h['name']}（評等 {h['grade']}）**：現價 {cur_p}（成本 {buy_p}，報酬 {'+' if h['profit_pct'] >= 0 else ''}{h['profit_pct']}%）"
+            f"｜{h.get('ma_trend', '')}｜{kd_txt} {rsi_txt} {ret5} → {h['discipline_note']}"
+        )
+
+    news_lines = []
+    for item in (structured.get("news", {}).get("macro") or [])[:4]:
+        src = f"（{item['source']}）" if item.get("source") else ""
+        news_lines.append(f"- {item['title']}{src} {item.get('link', '')}")
+    if not news_lines:
+        news_lines.append("- 本次尚未抓取到外部新聞摘要，請參考上方即時市場數據與技術指標。")
+
+    return f"""### 【今日判斷】
+{sent['emoji']} **{sent['label']}**
+目前總資產約 **NT${ps['total_assets_twd']:,}**（持股市值 NT${ps['market_value_twd']:,} ＋ 備用現金 NT${ps['cash_twd']:,}，總報酬率 {'+' if ps['total_return_pct'] >= 0 else ''}{ps['total_return_pct']:.2f}%）。請嚴守既定配置與定期定額紀律，不因短線情緒追高殺低。
+
+### 【市場摘要】
+{chr(10).join(idx_lines)}
+
+### 【金字塔加碼判斷】
+- **0050 狀態**：{pyr['message']}
+- **備用金規劃**：目前現金備用金 NT${ps['cash_twd']:,}；{'若執行本階梯加碼 NT$' + format(pyr['suggested_amount'], ',') + '，剩餘備用金將為 NT$' + format(pyr['cash_after'], ',') + '。' if pyr['triggered'] else '持續保留現金等待 K < 50 紀律買點。'}
+
+### 【持股技術診斷與建議】
+{chr(10).join(holding_lines)}
+
+### 【本週焦點新聞】
+{chr(10).join(news_lines)}
 """
-        trend_block = ""
-        style_hint = "只根據下方market_data裡的數據，輸出今日投資晨報"
-        length_hint = "控制在800字內"
 
-    return f"""你是一位保守防禦型的投資分析助手，服務對象是林義凱。{intro}，也絕對不要分析或提到不在下面「目前持股」清單裡的股票。
+
+# ==================== Gemini AI 晨報產生 ====================
+
+def _compact_market_summary(market_data, structured):
+    """整理精簡且高資訊密度的市場與技術指標摘要給 Gemini（去掉 90 天原始 K 棒陣列以節省 token）。"""
+    indices = {}
+    for sym in ["^TWII", "^GSPC", "^IXIC", "^SOX", "^VIX", "TWD=X"]:
+        indices[sym] = market_data.get(sym, {})
+    return {
+        "portfolio_summary": structured["portfolio_summary"],
+        "pyramid": structured["pyramid"],
+        "indices": indices,
+        "holdings": structured["holdings_analysis"],
+        "news": structured["news"],
+    }
+
+
+def build_prompt(market_data, structured):
+    """建構深度詳細、數據與新聞並重的投資晨報 Prompt。
+    所有即時新聞與技術指標皆已在 Python 端抓好並附上，不需要依賴易撞 429 的 Gemini Search Grounding。"""
+    ticker_list = " / ".join([h["id"] for h in HOLDINGS_TW] + [h["id"] for h in HOLDINGS_US])
+    payload = _compact_market_summary(market_data, structured)
+
+    return f"""你是一位資深、保守防禦型的私人財富投資分析師，服務對象是林義凱。
+下方已經為你整理好今日最新抓取的「全球市場指數、各檔持股完整技術指標（均線 MA5/20/60、KD、RSI14、1日/5日/20日漲跌、3個月回撤）、國會交易紀錄，以及今天最新抓取的真實新聞標題」。
+請根據這些真實數據與新聞，撰寫一份**深入、具體、有數據支撐、條理清晰**的每日投資晨報。絕對不要分析或憑空編造不在下方「目前持股」清單裡的股票，也不要編造未提供的新聞。
 
 他的投資原則：
 - 重視下檔風險，不追高，不因短期情緒交易
 - ETF為核心，長期投資，台美跨市場分散
-- 每月5日/15日定期定額買 0050、00646 各NT$5,000
-- 0050金字塔加碼法：日K<50才開始分階梯加碼，現金備用金 NT${CASH_TWD:,}
+- 每月 5 日 / 15 日定期定額買 0050、00646 各 NT$5,000
+- 0050 金字塔加碼法：日 K < 50 分階梯加碼（<50 +1萬、<40 +2萬、<30 +3萬、<20 +5萬），現金備用金 NT${CASH_TWD:,}
 
-【目前持股，只分析這些，不要提到清單以外的股票】
+【目前持股清單】
 {ticker_list}
 
-今日市場數據：
-{json.dumps(market_data_for_prompt, ensure_ascii=False, indent=2)}
+【今日完整數據與即時新聞】
+{json.dumps(payload, ensure_ascii=False, indent=2)}
 
-請用「保守、防禦、數據導向」的風格，{style_hint}，需包含以下區塊（請保留這些標題）：
+請以 Markdown 格式輸出（保留以下小節標題），控制字數在 1300～1800 字，兼顧深度與可讀性：
 
-【市場摘要】全球市場摘要（美股三大指數、費半、台股、VIX），依上面的數據陳述現況。
-{news_blocks}
-【國會議員交易動向】檢查上方market_data裡，各檔持股是否有附帶「congress_trades」欄位（美國國會議員/行政部門依STOCK Act公開申報的交易紀錄，只有美股才可能有）。如果有，列出裡面的交易（政治人物姓名、政黨、買/賣、金額區間、交易日期），特別點出「Donald Trump」或知名人物的交易；如果完全沒有這個欄位或是空的，就寫「近期無國會議員申報交易資料」，不要編造。這是公開申報資料的參考，不代表投資建議。
+### 【今日判斷】
+以 🟢偏多 / 🟡中性 / 🟠謹慎 / 🔴偏空 標示今日市場燈號，並給出 2-3 句高度精煉的核心總結與紀律提醒。
 
-{trend_block}【金字塔加碼判斷】0050金字塔加碼法目前是否觸發？
+### 【市場摘要】
+整理美股三大指數、費半、台股、VIX 恐慌指數與美元/台幣匯率的收盤與漲跌表現，點出當前市場風險情緒（如 VIX 高低、半導體強弱、匯率對美股部位的影響）。
 
-【持股建議】對「目前持股」清單裡每一檔的簡短建議（一行一檔），只根據上方market_data裡實際有的資料分析；若某檔資料是error或缺漏，請明確說明「該檔今日資料抓取失敗，暫無法分析」，不要憑空編造價格或建議。
+### 【持股技術診斷與建議】
+逐檔分析清單中每一檔持股（每檔 2-3 句，包含現價 vs 成本報酬率、均線排列與 KD/RSI 技術位置、近 5/20 日動能，以及保守防禦紀律建議）。若某檔有錯誤或缺漏，請誠實註明。
 
-【今日判斷】今日市場判斷（🟢偏多/🟡中性/🟠謹慎/🔴偏空）+ 一句話操作提醒。
+### 【金字塔加碼判斷】
+明確說明 0050 目前日 K/D 數值、是否觸發哪一階梯、建議動用金額與加碼後剩餘現金水位提醒。
 
-請只做事實陳述與紀律提醒，不要鼓勵追高或頻繁交易，不要編造搜尋不到的新聞或發言。輸出繁體中文，{length_hint}。
+### 【焦點新聞與政策動向】
+根據上方 `news`（包含 `holdings`、`macro`、`policy`）整理 3-6 則與持股、半導體/AI 供應鏈、聯準會或川普關稅政策最相關的重點新聞，說明可能對目前投資組合造成的潛在影響方向（只做情境分析與風險提醒，不鼓勵頻繁進出）。若 `news` 為空則簡要說明今日暫無外部新聞摘要。
+
+### 【國會議員交易動向】
+檢查各持股是否有 `congress_trades`，若有則條列說明；若無則簡潔寫「近期無國會議員申報交易資料」。
+
+請使用繁體中文，語氣沉穩專業、客觀數據導向。
 """
 
 
-def _call_gemini_once(model, version, prompt, use_search, failure_log):
-    """呼叫單一組 模型+版本，use_search控制是否帶Google搜尋grounding。
-    成功回傳文字，失敗回傳None並把原因記進failure_log。"""
+def _call_gemini_once(model, version, prompt, failure_log):
     url = f"https://generativelanguage.googleapis.com/{version}/models/{model}:generateContent"
     headers = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY}
-    body = {"contents": [{"parts": [{"text": prompt}]}]}
-    if use_search:
-        body["tools"] = [{"google_search": {}}]
-    else:
-        # 不開搜尋時的兩道保險，減少「主動型」新模型自己亂觸發工具呼叫、生出空白內容的機率：
-        # 1) 明確告訴模型完全不要做任何工具呼叫
-        body["toolConfig"] = {"functionCallingConfig": {"mode": "NONE"}}
-        # 2) 關閉內部思考（thinkingBudget=0）。實測發現只設toolConfig仍偶爾會遇到
-        #    finishReason=MALFORMED_FUNCTION_CALL，懷疑是模型「思考」過程中考慮要不要
-        #    呼叫工具、最後吐出格式錯誤的殘留物；關閉思考可以讓模型直接輸出答案文字。
-        #    只有2.5以後的模型支援這個欄位，較舊模型會忽略此欄位、不受影響。
-        body["generationConfig"] = {"thinkingConfig": {"thinkingBudget": 0}}
-    tag = f"{model}({version}){'+search' if use_search else ''}"
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "toolConfig": {"functionCallingConfig": {"mode": "NONE"}},
+        "generationConfig": {
+            "temperature": 0.4,
+            "maxOutputTokens": 4096,
+        },
+    }
+    tag = f"{model}({version})"
 
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            resp = requests.post(url, headers=headers, json=body, timeout=60)
+            resp = requests.post(url, headers=headers, json=body, timeout=90)
             if resp.status_code == 404:
                 failure_log.append(f"{tag}=404")
-                print(f"  {tag} 回傳404，改試下一個組合...")
+                print(f"  {tag} 回傳 404，改試下一個組合...")
                 return None
             if resp.status_code in (503, 429):
-                wait = (attempt + 1) * 8 + random.uniform(0, 3)
-                print(f"  {tag} 回傳 {resp.status_code}（伺服器過載/限流/需開通付款），"
-                      f"等待 {wait:.1f} 秒後重試 (第{attempt+1}次)...")
-                if attempt == 2:
+                wait = (attempt + 1) * 6 + random.uniform(0, 2)
+                print(f"  {tag} 回傳 {resp.status_code}，等待 {wait:.1f} 秒後重試 (第{attempt+1}次)...")
+                if attempt == 1:
                     failure_log.append(f"{tag}={resp.status_code}")
                 time.sleep(wait)
                 continue
@@ -380,100 +754,54 @@ def _call_gemini_once(model, version, prompt, use_search, failure_log):
             data = resp.json()
             candidate = data["candidates"][0]
             parts = candidate.get("content", {}).get("parts", [])
-            text = "".join(p.get("text", "") for p in parts if "text" in p)
-
+            text = "".join(p.get("text", "") for p in parts if "text" in p and not p.get("thought"))
             if not text.strip():
-                # 有些模型在prompt過大或內部思考耗盡輸出額度時，會回200但內容是空的。
-                # 這種「表面成功、實際空白」的狀況不能當成功收下，否則晨報會只剩備援提示文字。
                 finish_reason = candidate.get("finishReason", "unknown")
-                failure_log.append(f"{tag}=empty(finishReason={finish_reason})")
-                print(f"  {tag} 回應成功但內容是空的（finishReason={finish_reason}），改試下一個組合...")
+                failure_log.append(f"{tag}=empty({finish_reason})")
                 return None
-
-            if use_search:
-                grounding = candidate.get("groundingMetadata", {}) or {}
-                sources = []
-                for chunk in grounding.get("groundingChunks") or []:
-                    web = chunk.get("web") or {}
-                    if web.get("uri") and web.get("title"):
-                        sources.append(f"- {web['title']}：{web['uri']}")
-                if sources:
-                    text += "\n\n📎 資料來源：\n" + "\n".join(sources[:8])
-            return text
+            return text.strip()
         except requests.exceptions.HTTPError as e:
             status = getattr(e.response, "status_code", "unknown")
             failure_log.append(f"{tag}={status}")
-            print(f"  {tag} 呼叫失敗（HTTP {status}），改試下一個組合...")
+            print(f"  {tag} 呼叫失敗（HTTP {status}）")
             return None
         except Exception as e:
             failure_log.append(f"{tag}={type(e).__name__}")
-            print(f"  {tag} 呼叫發生例外（{type(e).__name__}），改試下一個組合...")
+            print(f"  {tag} 例外（{type(e).__name__}）")
             return None
     return None
 
 
-def call_gemini(market_data):
-    """兩輪分別用不同的prompt：
-    第一輪帶搜尋，用完整版prompt（會要求搜尋新聞/意見領袖動向）；
-    第二輪備援不帶搜尋，改用完全不提「搜尋」兩個字的簡化版prompt——
-    這是關鍵：如果兩輪共用同一份「會要求搜尋」的prompt，即使API參數上關閉了搜尋工具，
-    模型讀到文字裡還是寫著「請搜尋…」，仍可能嘗試觸發搜尋動作，
-    導致 finishReason=MALFORMED_FUNCTION_CALL、內容整個空白。"""
-    # gemini-2.5-flash、gemini-2.0-flash系列、gemini-1.5-flash-8b已實測確認全面下架
-    # （不管v1beta或v1都是404），已從清單移除，不再浪費時間嘗試。
-    candidate_models = ["gemini-3.5-flash", "gemini-flash-latest"]
-    # v1beta 目前有個 Google 那端已知的不穩定問題：models.list 顯示模型存在、也支援
-    # generateContent，但實際呼叫卻回傳404（2026年8-9月Google官方論壇上多次被回報）。
-    # 每個模型都順便多試一次穩定版 v1 端點當備援，繞開這個問題。
+def call_gemini(market_data, structured):
+    """依序嘗試免費層友善的多個 Gemini 模型，回傳 (text, model_used, failure_log)。"""
+    candidate_models = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-flash-latest",
+        "gemini-3.5-flash",
+    ]
     api_versions = ["v1beta", "v1"]
+    failure_log = []
+    prompt = build_prompt(market_data, structured)
 
-    failure_log = []  # 記錄每個組合各自失敗的原因，方便診斷（不要只留最後一筆，容易誤導）
-
-    # 第一輪：優先嘗試帶Google搜尋grounding（能查即時新聞，品質較好）
-    prompt_with_search = build_prompt(market_data, allow_search=True)
     for model in candidate_models:
         for version in api_versions:
-            text = _call_gemini_once(model, version, prompt_with_search, use_search=True, failure_log=failure_log)
-            if text is not None:
-                if model != candidate_models[0] or version != api_versions[0]:
-                    print(f"  注意：主要組合失敗，這次報告是用備援組合 {model}（{version}）+搜尋 產生的")
-                return text
-
-    # 第二輪：搜尋功能常因帳號未開通付款方式而全數429，
-    # 這裡最後再試一次「不開搜尋」的簡化版prompt，寧可少了即時新聞佐證，也不要整篇開天窗。
-    print("  帶搜尋功能的組合全部失敗，改用「完全不提搜尋」的簡化版prompt當最終備援...")
-    prompt_no_search = build_prompt(market_data, allow_search=False)
-    for model in candidate_models:
-        for version in api_versions:
-            text = _call_gemini_once(model, version, prompt_no_search, use_search=False, failure_log=failure_log)
-            if text is not None:
-                print(f"  注意：本次晨報是用不開搜尋的備援模式產生（{model}/{version}），"
-                      f"沒有即時新聞佐證，僅根據market_data數據分析")
-                return text + "\n\n（⚠️本次晨報為備援模式產生，未啟用即時新聞搜尋，僅根據當日市場數據分析）"
-
-    raise RuntimeError(
-        f"Gemini API 呼叫失敗：所有候選模型與版本組合（含不開搜尋的備援）都無法使用。"
-        f"各組合失敗原因：{', '.join(failure_log)}。"
-        f"若都是429，很可能是Google帳號還沒開通付款方式，或是免費額度真的用完了；"
-        f"若是503，通常是暫時過載，明天重跑大多會自動恢復"
-    )
+            text = _call_gemini_once(model, version, prompt, failure_log)
+            if text:
+                return text, f"{model} ({version})", failure_log
+    return None, None, failure_log
 
 
-
-ASSET_HISTORY_FILE = "asset_history.json"
-
+# ==================== 資產歷史紀錄 ====================
 
 def update_asset_history(total_assets, market_value, cash):
-    """把今天的總資產快照加進歷史紀錄檔，供網頁畫累積趨勢折線圖用。
-    同一天重跑會覆蓋當天那一筆，不會一天內累積出多筆重複資料；
-    只保留最近365筆，避免檔案無限長大。"""
     history = []
     if os.path.exists(ASSET_HISTORY_FILE):
         try:
             with open(ASSET_HISTORY_FILE, "r", encoding="utf-8") as f:
                 history = json.load(f)
         except Exception as e:
-            print(f"  讀取舊的 asset_history.json 失敗，將視為空歷史重新開始: {e}")
+            print(f"  讀取舊的 asset_history.json 失敗，重新開始: {e}")
             history = []
 
     today = datetime.now().strftime("%Y-%m-%d")
@@ -495,99 +823,123 @@ def update_asset_history(total_assets, market_value, cash):
 def main():
     market_data = {}
 
-    # 台股：抓價格 + 完整歷史K棒 + 計算0050日K
+    # 1. 台股：抓價格 + 歷史 K 棒 + 完整技術指標
     for h in HOLDINGS_TW:
         try:
             rows = fetch_finmind_price(h["id"])
             if rows:
-                latest = rows[-1]
+                history = [
+                    {"date": r["date"], "open": r["open"], "high": r["max"], "low": r["min"], "close": r["close"]}
+                    for r in rows[-90:]
+                ]
+                tech = compute_technicals(history)
+                latest = history[-1]
                 entry = {
                     "name": h["name"],
                     "close": latest["close"],
                     "buy_price": h["buy_price"],
                     "shares": h["shares"],
-                    # 網頁K線圖用：轉成跟Yahoo美股一致的 {date,open,high,low,close} 格式
-                    "history": [
-                        {"date": r["date"], "open": r["open"], "high": r["max"], "low": r["min"], "close": r["close"]}
-                        for r in rows[-90:]
-                    ],
+                    "history": history,
+                    "technicals": tech,
                 }
-                if h["id"] == "0050":
-                    entry["k_value"] = calc_kd(rows)
+                if tech.get("kd"):
+                    entry["k_value"] = tech["kd"]["k"]
+                    entry["d_value"] = tech["kd"]["d"]
                 market_data[h["id"]] = entry
         except Exception as e:
             market_data[h["id"]] = {"error": str(e)}
 
-    # 美股：抓即時價 + 完整歷史K棒
+    # 2. 美股：抓即時價 + 歷史 K 棒 + 完整技術指標 + 國會交易
     for h in HOLDINGS_US:
         try:
-            price = fetch_yahoo_quote(h["id"])
+            quote = fetch_yahoo_quote_detail(h["id"])
             history = []
             try:
                 history = fetch_yahoo_history(h["id"])
             except Exception as hist_err:
                 print(f"  {h['id']} 歷史K棒抓取失敗（不影響現價）: {hist_err}")
-            market_data[h["id"]] = {
-                "name": h["name"], "close": price,
-                "buy_price": h["buy_price"], "shares": h["shares"],
+            tech = compute_technicals(history)
+            if quote.get("change_pct") is not None:
+                tech["change"] = quote.get("change")
+                tech["change_pct"] = quote.get("change_pct")
+                tech["prev_close"] = quote.get("prev_close")
+            entry = {
+                "name": h["name"],
+                "close": quote["close"],
+                "buy_price": h["buy_price"],
+                "shares": h["shares"],
                 "history": history,
+                "technicals": tech,
             }
+            if tech.get("kd"):
+                entry["k_value"] = tech["kd"]["k"]
+                entry["d_value"] = tech["kd"]["d"]
             congress_trades = fetch_congress_trades(h["id"])
             if congress_trades:
-                market_data[h["id"]]["congress_trades"] = congress_trades
+                entry["congress_trades"] = congress_trades
+            market_data[h["id"]] = entry
         except Exception as e:
             market_data[h["id"]] = {"error": str(e)}
 
-    # 大盤/指數參考
+    # 3. 全球大盤與匯率（含單日漲跌幅）
     for sym in ["^TWII", "^GSPC", "^IXIC", "^SOX", "^VIX", "TWD=X"]:
         try:
-            market_data[sym] = {"close": fetch_yahoo_quote(sym)}
+            market_data[sym] = fetch_yahoo_quote_detail(sym)
         except Exception as e:
             market_data[sym] = {"error": str(e)}
 
-    k_value = market_data.get("0050", {}).get("k_value")
-    pyramid_note = pyramid_suggestion(k_value)
+    # 4. 免費即時新聞抓取（Google News RSS）
+    print("📰 正在抓取即時新聞（Google News RSS）...")
+    news = collect_all_news(HOLDINGS_TW, HOLDINGS_US)
 
-    # ---- 計算今天的總資產，寫進歷史紀錄檔（供網頁畫累積趨勢折線圖）----
-    fx_rate = market_data.get("TWD=X", {}).get("close") or 32.5
-    market_value_twd = 0.0
-    for h in HOLDINGS_TW:
-        entry = market_data.get(h["id"], {})
-        if isinstance(entry.get("close"), (int, float)):
-            market_value_twd += entry["close"] * h["shares"]
-    for h in HOLDINGS_US:
-        entry = market_data.get(h["id"], {})
-        if isinstance(entry.get("close"), (int, float)):
-            market_value_twd += entry["close"] * h["shares"] * fx_rate
-    total_assets_twd = market_value_twd + CASH_TWD
+    # 5. 結構化量化分析與總資產更新
+    fx_rate = (market_data.get("TWD=X") or {}).get("close") or 32.5
+    structured = build_structured_report(market_data, news, fx_rate, CASH_TWD)
+    ps = structured["portfolio_summary"]
     try:
-        update_asset_history(total_assets_twd, market_value_twd, CASH_TWD)
-        print(f"✅ asset_history.json 已更新（今日總資產約 NT${total_assets_twd:,.0f}）")
+        update_asset_history(ps["total_assets_twd"], ps["market_value_twd"], CASH_TWD)
+        print(f"✅ asset_history.json 已更新（今日總資產約 NT${ps['total_assets_twd']:,}）")
     except Exception as e:
         print(f"⚠️ 寫入 asset_history.json 失敗: {e}")
 
-    try:
-        ai_report = call_gemini(market_data) if GEMINI_API_KEY else "（未設定 GEMINI_API_KEY，僅顯示原始數據）"
-    except Exception as e:
-        ai_report = f"Gemini 呼叫失敗：{e}"
+    # 6. 呼叫 Gemini 產生深度晨報；若全數失敗則自動使用高品質量化備援報告，不開天窗
+    ai_status = "ok"
+    ai_model = None
+    ai_error = None
+    if GEMINI_API_KEY:
+        ai_text, ai_model, failure_log = call_gemini(market_data, structured)
+        if ai_text:
+            ai_report = ai_text
+        else:
+            ai_status = "fallback"
+            ai_error = ", ".join(failure_log)
+            ai_report = build_fallback_markdown(market_data, structured)
+            print(f"⚠️ Gemini 全數備援失敗（{ai_error}），已自動切換為量化深度備援晨報")
+    else:
+        ai_status = "fallback"
+        ai_error = "未設定 GEMINI_API_KEY"
+        ai_report = build_fallback_markdown(market_data, structured)
 
-    # Disclosed Capitol API 條款要求：有引用/轉載他們整理過的資料時要附上出處標註
     if any("congress_trades" in v for v in market_data.values() if isinstance(v, dict)):
         ai_report += "\n\n（國會議員交易資料由 Disclosed Capitol 提供：disclosedcapitol.com）"
 
+    k_value = market_data.get("0050", {}).get("k_value")
     output = {
         "generated_at": datetime.now().isoformat(),
-        "pyramid_status": pyramid_note,
+        "pyramid_status": pyramid_suggestion(k_value),
         "k_value_0050": k_value,
+        "ai_status": ai_status,
+        "ai_model": ai_model,
+        "ai_error": ai_error,
         "market_data": market_data,
+        "structured_report": structured,
         "ai_report": ai_report,
     }
 
     with open("report.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print("✅ report.json 已產生")
-    print(ai_report)
+    print(f"✅ report.json 已產生（ai_status={ai_status}, model={ai_model}）")
 
 
 if __name__ == "__main__":
