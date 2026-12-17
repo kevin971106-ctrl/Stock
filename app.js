@@ -31,13 +31,6 @@ const DEFAULT_HOLDINGS = [
   { id: 'SPCX', name: 'SpaceX', shares: 1, buyPrice: 138.94, currentPrice: 138.94, category: '美股個股', currency: 'USD' },
 ];
 
-const DEFAULT_DCA = [
-  { day: 5, id: '0050', amount: 5000 },
-  { day: 5, id: '00646', amount: 5000 },
-  { day: 15, id: '0050', amount: 5000 },
-  { day: 15, id: '00646', amount: 5000 },
-];
-
 const CATEGORY_COLORS = {
   '台股大盤': '#1A4D3E',
   '美股成長': '#2F6F5E',
@@ -50,7 +43,6 @@ const CATEGORY_COLORS = {
 
 // Application State
 let holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
-let dcaPlans = JSON.parse(JSON.stringify(DEFAULT_DCA));
 let capital = 85116;
 let fxRate = 32.5;
 let autoRefresh = false;
@@ -174,14 +166,6 @@ function loadLocalState() {
   } catch (e) { console.error(e); }
 
   try {
-    const sd = localStorage.getItem('sw_dcaPlans');
-    if (sd) {
-      const parsed = JSON.parse(sd);
-      if (Array.isArray(parsed)) dcaPlans = parsed;
-    }
-  } catch (e) { console.error(e); }
-
-  try {
     const sc = localStorage.getItem('sw_cash');
     if (sc !== null && !Number.isNaN(Number(sc))) capital = Number(sc);
   } catch (e) { console.error(e); }
@@ -189,10 +173,6 @@ function loadLocalState() {
 
 function saveHoldings() {
   try { localStorage.setItem('sw_holdings', JSON.stringify(holdings)); } catch (e) { console.error(e); }
-}
-
-function saveDcaPlansToStorage() {
-  try { localStorage.setItem('sw_dcaPlans', JSON.stringify(dcaPlans)); } catch (e) { console.error(e); }
 }
 
 function saveCash() {
@@ -1626,44 +1606,7 @@ function addHolding() {
   updatePrices();
 }
 
-// ==================== DCA Plans & GitHub Sync ====================
-
-function renderDcaReadView() {
-  const el = $('dcaReadView');
-  const totalMonthly = dcaPlans.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  $('dcaMonthlyTotal').textContent = `每月紀律投入合計 NT$${totalMonthly.toLocaleString()} · 高檔不停扣`;
-
-  if (!dcaPlans.length) {
-    el.innerHTML = '<div class="c-muted">尚未設定定期定額</div>';
-    return;
-  }
-  const byDay = {};
-  dcaPlans.forEach((p) => { (byDay[p.day] = byDay[p.day] || []).push(p); });
-  el.innerHTML = Object.keys(byDay).sort((a, b) => a - b).map((day) => {
-    const rows = byDay[day].map((p) => `<div><strong class="mono">${escapeHtml(p.id)}</strong> · NT$${(p.amount || 0).toLocaleString()}</div>`).join('');
-    return `<div class="dca-box"><div class="kpi-label" style="margin-bottom:0.35rem;">每月 ${day} 日</div><div style="font-size:0.84rem;line-height:1.6;">${rows}</div></div>`;
-  }).join('');
-}
-
-function renderDcaEditRows() {
-  $('dcaRows').innerHTML = dcaPlans.map((p, idx) => `
-    <div class="dca-row">
-      <input type="number" min="1" max="28" value="${p.day}" onchange="updateDcaField(${idx},'day',this.value)" placeholder="日">
-      <input type="text" value="${escapeHtml(p.id)}" onchange="updateDcaField(${idx},'id',this.value.toUpperCase())" placeholder="代號">
-      <input type="number" value="${p.amount}" onchange="updateDcaField(${idx},'amount',this.value)" placeholder="金額">
-      <button class="btn btn-danger-ghost" type="button" onclick="removeDcaRow(${idx})">✕</button>
-    </div>
-  `).join('');
-}
-
-window.updateDcaField = function (idx, field, val) {
-  dcaPlans[idx][field] = field === 'id' ? val.trim() : (parseFloat(val) || 0);
-};
-
-window.removeDcaRow = function (idx) {
-  dcaPlans.splice(idx, 1);
-  renderDcaEditRows();
-};
+// ==================== GitHub Sync ====================
 
 function copyHoldingsForSync() {
   const payload = {
@@ -1769,37 +1712,6 @@ function bindEvents() {
     if (!e.target.closest('.autocomplete-wrap')) $('suggestions').classList.remove('show');
   });
 
-  // DCA controls
-  $('toggleDcaEditBtn').addEventListener('click', () => {
-    const form = $('dcaEditForm');
-    form.classList.toggle('hidden');
-    $('toggleDcaEditBtn').textContent = form.classList.contains('hidden') ? '編輯設定' : '關閉編輯';
-    if (!form.classList.contains('hidden')) renderDcaEditRows();
-  });
-  $('addDcaRowBtn').addEventListener('click', () => {
-    dcaPlans.push({ day: 1, id: '', amount: 5000 });
-    renderDcaEditRows();
-  });
-  $('saveDcaBtn').addEventListener('click', () => {
-    for (const p of dcaPlans) {
-      if (!p.id || !p.day || p.day < 1 || p.day > 28 || !p.amount || p.amount <= 0) {
-        alert('請確認每筆定期定額的日期 (1-28)、代號與金額皆正確填寫');
-        return;
-      }
-    }
-    saveDcaPlansToStorage();
-    renderDcaReadView();
-    $('dcaEditForm').classList.add('hidden');
-    $('toggleDcaEditBtn').textContent = '編輯設定';
-  });
-  $('resetDcaBtn').addEventListener('click', () => {
-    if (!confirm('確定還原預設的定期定額設定嗎？')) return;
-    dcaPlans = JSON.parse(JSON.stringify(DEFAULT_DCA));
-    saveDcaPlansToStorage();
-    renderDcaReadView();
-    renderDcaEditRows();
-  });
-
   // Sticky nav active state on scroll
   const sections = ['overview', 'briefing', 'technical', 'holdings', 'discipline'];
   window.addEventListener('scroll', () => {
@@ -1833,7 +1745,6 @@ window.addEventListener('DOMContentLoaded', () => {
   loadLocalState();
   bindEvents();
   populateSelectors();
-  renderDcaReadView();
   calculate();
   loadReport();
   loadAssetHistory();

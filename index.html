@@ -30,7 +30,7 @@
         <a href="#briefing" class="nav-link" data-nav="briefing">AI 晨報</a>
         <a href="#technical" class="nav-link" data-nav="technical">金字塔與 K 線</a>
         <a href="#holdings" class="nav-link" data-nav="holdings">持股明細</a>
-        <a href="#discipline" class="nav-link" data-nav="discipline">紀律與同步</a>
+        <a href="#discipline" class="nav-link" data-nav="discipline">晨報同步</a>
       </nav>
 
       <div class="topbar-actions">
@@ -476,61 +476,39 @@
       </p>
     </section>
 
-    <!-- ==================== SECTION 5: DISCIPLINE & SYNC ==================== -->
+    <!-- ==================== SECTION 5: SYNC ==================== -->
     <section id="discipline" class="section-block">
       <div class="section-header">
         <div>
-          <div class="section-kicker">Discipline &amp; Automation</div>
-          <h2 class="section-title">定期定額紀律與晨報同步</h2>
+          <div class="section-kicker">Sync &amp; Automation</div>
+          <h2 class="section-title">晨報持股同步設定</h2>
         </div>
       </div>
 
-      <div class="two-col-grid">
-        <!-- DCA Discipline -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3 class="card-title">定期定額紀律</h3>
-              <p id="dcaMonthlyTotal" class="card-subtitle">原則：高檔不停扣，紀律優先</p>
-            </div>
-            <button id="toggleDcaEditBtn" class="btn btn-secondary btn-sm" type="button">編輯設定</button>
-          </div>
-          <div id="dcaReadView" class="dca-grid"></div>
-          <div id="dcaEditForm" class="hidden" style="margin-top:0.9rem;">
-            <div id="dcaRows"></div>
-            <div style="display:flex;gap:0.5rem;margin-top:0.65rem;flex-wrap:wrap;">
-              <button id="addDcaRowBtn" class="btn btn-secondary btn-sm" type="button">+ 新增一筆</button>
-              <button id="saveDcaBtn" class="btn btn-gain btn-sm" type="button">儲存設定</button>
-              <button id="resetDcaBtn" class="btn btn-ghost btn-sm" type="button">還原預設</button>
-            </div>
+      <!-- GitHub Sync -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">同步持股給每日晨報</h3>
+            <p class="card-subtitle">讓 GitHub Actions 每日晨報與你瀏覽器的最新持股完全一致</p>
           </div>
         </div>
-
-        <!-- GitHub Sync -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3 class="card-title">同步持股給每日晨報</h3>
-              <p class="card-subtitle">讓 GitHub Actions 每日晨報與你瀏覽器的最新持股完全一致</p>
-            </div>
-          </div>
-          <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:0.9rem;">
-            每次新增、刪除持股或調整股數／現金水位後，點下方按鈕複製 JSON，貼到 GitHub Repository Variables 的 <code>HOLDINGS_JSON</code> 即可。
-          </p>
-          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <button id="copyHoldingsBtn" class="btn btn-primary btn-sm" type="button">複製 HOLDINGS_JSON</button>
-            <span id="copySyncStatus" style="font-size:0.78rem;color:var(--gain);"></span>
-          </div>
-          <details style="margin-top:0.9rem;">
-            <summary style="cursor:pointer;font-size:0.8rem;font-weight:500;color:var(--accent);">查看 GitHub 設定步驟</summary>
-            <ol class="sync-steps">
-              <li>點上方「複製 HOLDINGS_JSON」將目前持股與現金複製到剪貼簿</li>
-              <li>前往 GitHub Repo → <strong>Settings</strong> → <strong>Secrets and variables</strong> → <strong>Actions</strong></li>
-              <li>切換至 <strong>Variables</strong> 分頁 → 編輯或新增 <code>HOLDINGS_JSON</code></li>
-              <li>貼上 JSON 並儲存，下次晨報執行即會自動套用最新持股</li>
-            </ol>
-          </details>
+        <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:0.9rem;">
+          每次新增、刪除持股或調整股數／現金水位後，點下方按鈕複製 JSON，貼到 GitHub Repository Variables 的 <code>HOLDINGS_JSON</code> 即可。
+        </p>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <button id="copyHoldingsBtn" class="btn btn-primary btn-sm" type="button">複製 HOLDINGS_JSON</button>
+          <span id="copySyncStatus" style="font-size:0.78rem;color:var(--gain);"></span>
         </div>
+        <details style="margin-top:0.9rem;">
+          <summary style="cursor:pointer;font-size:0.8rem;font-weight:500;color:var(--accent);">查看 GitHub 設定步驟</summary>
+          <ol class="sync-steps">
+            <li>點上方「複製 HOLDINGS_JSON」將目前持股與現金複製到剪貼簿</li>
+            <li>前往 GitHub Repo → <strong>Settings</strong> → <strong>Secrets and variables</strong> → <strong>Actions</strong></li>
+            <li>切換至 <strong>Variables</strong> 分頁 → 編輯或新增 <code>HOLDINGS_JSON</code></li>
+            <li>貼上 JSON 並儲存，下次晨報執行即會自動套用最新持股</li>
+          </ol>
+        </details>
       </div>
     </section>
   </main>
