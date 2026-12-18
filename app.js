@@ -315,7 +315,7 @@ function calculate() {
   holdings.forEach((h) => { grades[h.id] = computeGrade(h); });
 
   renderHoldings(totalAssets);
-  renderPyramid();
+  renderKdRadar();
   drawDistributionPie();
 }
 
@@ -443,53 +443,133 @@ window.focusKline = function (id) {
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-// ==================== Pyramid & KD Monitor ====================
+// ==================== KD(9,3,3) Cross & Relationship Radar ====================
 
-function renderPyramid() {
-  const steps = ['step50', 'step40', 'step30', 'step20', 'step10'];
-  steps.forEach((s) => $(s).classList.remove('hit', 'hit-idle'));
+function kdZoneMeta(k) {
+  if (k == null) return { label: '資料不足', cls: 'pill-neutral' };
+  if (k < 20) return { label: '低檔超賣 (<20)', cls: 'pill-gain' };
+  if (k < 50) return { label: '偏弱整理 (20–50)', cls: 'pill-warn' };
+  if (k <= 80) return { label: '偏強區間 (50–80)', cls: 'pill-accent' };
+  return { label: '高檔超買 (>80)', cls: 'pill-loss' };
+}
 
+function kdCrossMeta(res) {
+  if (!res) return { short: '--', detail: '尚無足夠日線資料（需至少 9 個交易日）', cls: 'pill-neutral', type: 'none' };
+  const spread = res.k - res.d;
+  const spreadStr = `${spread >= 0 ? '+' : ''}${spread.toFixed(1)}`;
+  if (res.prevK != null && res.prevD != null) {
+    if (res.prevK <= res.prevD && res.k > res.d) {
+      return {
+        short: '黃金交叉',
+        detail: `K(${res.k.toFixed(1)}) 由下往上穿越 D(${res.d.toFixed(1)})，差值 ${spreadStr}，短線動能轉強`,
+        cls: 'pill-gain',
+        type: 'golden',
+      };
+    }
+    if (res.prevK >= res.prevD && res.k < res.d) {
+      return {
+        short: '死亡交叉',
+        detail: `K(${res.k.toFixed(1)}) 由上往下跌破 D(${res.d.toFixed(1)})，差值 ${spreadStr}，留意短線轉弱`,
+        cls: 'pill-loss',
+        type: 'death',
+      };
+    }
+  }
+  if (res.k > res.d) {
+    return {
+      short: 'K > D 偏多',
+      detail: `K 線位於 D 線上方（K−D = ${spreadStr}），短線維持偏多結構`,
+      cls: 'pill-gain',
+      type: 'bull',
+    };
+  }
+  if (res.k < res.d) {
+    return {
+      short: 'K < D 偏空',
+      detail: `K 線位於 D 線下方（K−D = ${spreadStr}），短線動能偏弱整理`,
+      cls: 'pill-loss',
+      type: 'bear',
+    };
+  }
+  return { short: 'K = D 糾結', detail: 'K 與 D 數值重疊，留意近期方向表態', cls: 'pill-neutral', type: 'flat' };
+}
+
+function renderKdRadar() {
+  let golden = 0, death = 0, bull = 0, bear = 0, oversold = 0, overbought = 0;
+  const rows = holdings.map((h) => {
+    const kd = klineDataCache[getSymbol(h)];
+    const res = kd ? latestKD(kd.highs, kd.lows, kd.closes) : null;
+    const cross = kdCrossMeta(res);
+    const zone = kdZoneMeta(res ? res.k : null);
+    if (res) {
+      if (cross.type === 'golden') golden++;
+      if (cross.type === 'death') death++;
+      if (res.k > res.d) bull++;
+      else if (res.k < res.d) bear++;
+      if (res.k < 20) oversold++;
+      if (res.k > 80) overbought++;
+    }
+    return { h, res, cross, zone };
+  });
+
+  // Update Hero 4th KPI Card
+  const heroVal = $('heroKdValue');
+  const heroMeta = $('heroKdMeta');
+  if (bull + bear === 0) {
+    heroVal.textContent = '--';
+    heroVal.className = 'kpi-value';
+    heroMeta.textContent = '載入全持股 KD(9,3,3) 資料中...';
+  } else {
+    heroVal.textContent = `偏多 ${bull} / 偏空 ${bear}`;
+    heroVal.className = `kpi-value ${bull >= bear ? 'c-gain' : 'c-loss'}`;
+    const tags = [];
+    if (golden) tags.push(`<span class="pill pill-gain">黃金交叉 ${golden}</span>`);
+    if (death) tags.push(`<span class="pill pill-loss">死亡交叉 ${death}</span>`);
+    if (oversold) tags.push(`<span class="pill pill-accent">超賣 ${oversold}</span>`);
+    if (overbought) tags.push(`<span class="pill pill-warn">超買 ${overbought}</span>`);
+    if (!tags.length) tags.push(`<span class="pill pill-neutral">無即時交叉</span>`);
+    heroMeta.innerHTML = tags.join(' ');
+  }
+
+  // Update Selected Stock KD Detail + Gauge
   renderKValueSelector();
 
-  const statusEl = $('pyramidStatus');
-  const badgeEl = $('pyramidStateBadge');
-  const heroVal = $('heroPyramidValue');
-  const heroMeta = $('heroPyramidMeta');
-
-  if (kValue0050 === null) {
-    statusEl.textContent = '點擊右上角「立即更新」或載入晨報以取得 0050 最新日 K 值。';
-    badgeEl.className = 'pill pill-neutral';
-    badgeEl.textContent = '待更新';
-    heroVal.textContent = 'K = --';
-    heroMeta.textContent = '尚無 0050 日 K 資料';
-    return;
-  }
-
-  let amount = 0;
-  let stepId = 'step50';
-  if (kValue0050 < 20) { amount = 50000; stepId = 'step10'; }
-  else if (kValue0050 < 30) { amount = 30000; stepId = 'step20'; }
-  else if (kValue0050 < 40) { amount = 20000; stepId = 'step30'; }
-  else if (kValue0050 < 50) { amount = 10000; stepId = 'step40'; }
-
-  heroVal.textContent = `K = ${kValue0050.toFixed(1)}`;
-  if (amount > 0) {
-    $(stepId).classList.add('hit');
-    badgeEl.className = 'pill pill-loss';
-    badgeEl.textContent = `觸發 +NT$${amount.toLocaleString()}`;
-    const rem = Math.max(0, capital - amount);
-    statusEl.innerHTML = `0050 日 K = <strong class="mono c-loss">${kValue0050.toFixed(1)}</strong>，觸發金字塔加碼區間。建議動用戰略現金加碼 <strong class="mono c-loss">NT$${amount.toLocaleString()}</strong>（執行後預計剩餘現金 <span class="mono">NT$${rem.toLocaleString()}</span>）。`;
-    heroVal.className = 'kpi-value c-loss';
-    heroMeta.innerHTML = `<span class="pill pill-loss">觸發加碼 +NT$${amount.toLocaleString()}</span>`;
-  } else {
-    $(stepId).classList.add('hit-idle');
-    badgeEl.className = 'pill pill-gain';
-    badgeEl.textContent = '高掛免戰牌';
-    statusEl.innerHTML = `0050 日 K = <strong class="mono c-gain">${kValue0050.toFixed(1)}</strong>（≥ 50），維持紀律觀望，一張不追，照常執行定期定額即可。`;
-    heroVal.className = 'kpi-value c-gain';
-    heroMeta.innerHTML = `<span class="pill pill-gain">觀望不追高 · 維持定期定額</span>`;
-  }
+  // Render All-Holdings KD Cross Radar List
+  const listEl = $('kdRadarList');
+  const selectedId = $('kValueSelect') ? $('kValueSelect').value : activeKlineId;
+  listEl.innerHTML = rows.map(({ h, res, cross }) => {
+    const kdText = res ? `K ${res.k.toFixed(1)} / D ${res.d.toFixed(1)}` : '--';
+    const spread = res ? res.k - res.d : null;
+    const spreadTxt = spread != null ? `${spread >= 0 ? '+' : ''}${spread.toFixed(1)}` : '';
+    const extraTag = res && res.k < 20
+      ? '<span class="pill pill-accent" style="font-size:0.62rem;padding:0.05rem 0.34rem;">超賣</span>'
+      : res && res.k > 80
+        ? '<span class="pill pill-warn" style="font-size:0.62rem;padding:0.05rem 0.34rem;">超買</span>'
+        : '';
+    return `
+      <div class="kd-radar-row ${h.id === selectedId ? 'active' : ''}" onclick="selectKdStock('${escapeHtml(h.id)}')">
+        <div style="display:flex;align-items:center;gap:0.45rem;min-width:0;">
+          <strong class="mono">${escapeHtml(h.id)}</strong>
+          <span class="c-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95px;">${escapeHtml(h.name)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+          <span class="mono" style="font-size:0.73rem;">${kdText}</span>
+          ${spreadTxt ? `<span class="mono c-muted" style="font-size:0.68rem;">(${spreadTxt})</span>` : ''}
+          ${extraTag}
+          <span class="pill ${cross.cls}" style="font-size:0.64rem;padding:0.06rem 0.42rem;">${cross.short}</span>
+        </div>
+      </div>`;
+  }).join('');
 }
+
+window.selectKdStock = function (id) {
+  const sel = $('kValueSelect');
+  if (sel) sel.value = id;
+  activeKlineId = id;
+  renderKlinePills();
+  renderKdRadar();
+  drawKlineFor(id);
+};
 
 function populateSelectors() {
   const kSel = $('kValueSelect');
@@ -515,9 +595,7 @@ function renderKlinePills() {
   `).join('');
   wrap.querySelectorAll('button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeKlineId = btn.dataset.klineId;
-      renderKlinePills();
-      drawKlineFor(activeKlineId);
+      selectKdStock(btn.dataset.klineId);
     });
   });
 }
@@ -528,18 +606,32 @@ function renderKValueSelector() {
   const id = sel.value;
   const h = holdings.find((x) => x.id === id);
   $('kValueLabel').textContent = `${id} 日 K / D`;
+  const badge = $('kdSignalBadge');
   if (!h) {
     $('kValue').textContent = '--';
     $('kValueNote').textContent = '';
+    if (badge) { badge.className = 'pill pill-neutral'; badge.textContent = '--'; }
     return;
   }
   const kd = klineDataCache[getSymbol(h)];
   const res = kd ? latestKD(kd.highs, kd.lows, kd.closes) : null;
+  const cross = kdCrossMeta(res);
+  const zone = kdZoneMeta(res ? res.k : null);
+
+  if (badge) {
+    badge.className = `pill ${cross.cls}`;
+    badge.textContent = cross.short;
+  }
+
   if (res) {
-    $('kValue').textContent = `${res.k.toFixed(1)} / ${res.d.toFixed(1)}`;
-    $('kValueNote').innerHTML = `訊號：<strong>${crossSignalText(res)}</strong> · ${id === '0050' ? '金字塔加碼固定依據此指標' : '僅供個股強弱參考，加碼策略仍固定依據 0050'}`;
+    $('kValue').innerHTML = `<span style="color:#D97706;">${res.k.toFixed(1)}</span> <span class="c-muted" style="font-size:1rem;">/</span> <span style="color:#2563EB;">${res.d.toFixed(1)}</span>`;
+    $('kdMarkerK').style.left = `${clamp(res.k, 0, 100)}%`;
+    $('kdMarkerD').style.left = `${clamp(res.d, 0, 100)}%`;
+    $('kValueNote').innerHTML = `<strong>${cross.short}</strong> · ${cross.detail}。目前位階：<strong>${zone.label}</strong>。`;
   } else {
     $('kValue').textContent = '--';
+    $('kdMarkerK').style.left = '50%';
+    $('kdMarkerD').style.left = '50%';
     $('kValueNote').textContent = '尚無足夠日線資料（需至少 9 個交易日）。';
   }
 }
@@ -920,10 +1012,15 @@ async function loadReport() {
       banner.className = `briefing-banner tone-${sr.sentiment.tone || 'warn'}`;
       $('verdictEmoji').textContent = sr.sentiment.emoji || '🟡';
       $('verdictLabel').textContent = `今日市場燈號：${sr.sentiment.label}`;
-      $('reportPyramid').textContent = data.pyramid_status || '';
-      $('verdictRightPill').innerHTML = sr.pyramid && sr.pyramid.triggered
-        ? `<span class="pill pill-loss">0050 觸發加碼 +NT$${sr.pyramid.suggested_amount.toLocaleString()}</span>`
-        : `<span class="pill pill-gain">0050 維持觀望紀律</span>`;
+      const kdOv = sr.kd_overview || {};
+      $('reportKdSummary').textContent = kdOv.summary_text || data.kd_summary || '';
+      const gCnt = (kdOv.golden_cross || []).length;
+      const dCnt = (kdOv.death_cross || []).length;
+      $('verdictRightPill').innerHTML = gCnt > 0
+        ? `<span class="pill pill-gain">KD 黃金交叉 ${gCnt} 檔</span>`
+        : dCnt > 0
+          ? `<span class="pill pill-loss">KD 死亡交叉 ${dCnt} 檔</span>`
+          : `<span class="pill pill-neutral">K>D ${kdOv.bullish_count || 0} 檔 · K<D ${kdOv.bearish_count || 0} 檔</span>`;
       renderCapitolTrades(sr.capitol_trades || null);
       renderDiagnosticsTable(sr.holdings_analysis || []);
       renderNewsFeed(sr.news || {}, sr.holdings_analysis || []);
@@ -931,7 +1028,7 @@ async function loadReport() {
       banner.className = 'briefing-banner';
       $('verdictEmoji').textContent = '📊';
       $('verdictLabel').textContent = '今日投資晨報';
-      $('reportPyramid').textContent = data.pyramid_status || '';
+      $('reportKdSummary').textContent = data.kd_summary || '';
       renderCapitolTrades(null);
       renderDiagnosticsTable([]);
       renderNewsFeed({}, []);
@@ -1700,8 +1797,8 @@ function bindEvents() {
     });
   });
 
-  // K value selector
-  $('kValueSelect').addEventListener('change', renderKValueSelector);
+  // K value selector (synced with K-line chart)
+  $('kValueSelect').addEventListener('change', (e) => selectKdStock(e.target.value));
 
   // Add holding form
   $('toggleAddFormBtn').addEventListener('click', () => $('editForm').classList.toggle('hidden'));

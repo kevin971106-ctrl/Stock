@@ -1154,6 +1154,82 @@ body {
   color: var(--gain);
 }
 
+/* KD(9,3,3) Cross & Relationship Radar */
+.kd-meter-wrap {
+  margin: 0.75rem 0 0.85rem;
+}
+
+.kd-meter-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--gain-soft) 0%, var(--gain-soft) 20%, var(--bg-subtle) 20%, var(--bg-subtle) 80%, var(--loss-soft) 80%, var(--loss-soft) 100%);
+  border: 1px solid var(--border);
+}
+
+.kd-meter-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.kd-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  transition: left 0.25s ease;
+}
+
+.kd-marker-k { background: #D97706; z-index: 3; }
+.kd-marker-d { background: #2563EB; z-index: 2; }
+
+.kd-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin-top: 0.3rem;
+}
+
+.kd-radar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.kd-radar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+  font-size: 0.78rem;
+}
+
+.kd-radar-row:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.kd-radar-row.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .ticker-pills {
   display: flex;
   gap: 0.4rem;

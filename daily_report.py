@@ -531,41 +531,70 @@ def compute_technicals(history):
     }
 
 
-def pyramid_suggestion(k_value):
-    if k_value is None:
-        return "K值資料不足，暫無法判斷"
-    if k_value < 20:
-        return f"K={k_value}（<20）→ 建議加碼 NT$50,000（極端恐慌）"
-    if k_value < 30:
-        return f"K={k_value}（<30）→ 建議加碼 NT$30,000"
-    if k_value < 40:
-        return f"K={k_value}（<40）→ 建議加碼 NT$20,000"
-    if k_value < 50:
-        return f"K={k_value}（<50）→ 建議加碼 NT$10,000"
-    return f"K={k_value}（≥50）→ 高掛免戰牌，一張不追，維持定期定額"
+def kd_zone_label(k_val):
+    if k_val is None:
+        return "資料不足"
+    if k_val < 20:
+        return "低檔超賣 (<20)"
+    if k_val < 50:
+        return "偏弱整理 (20-50)"
+    if k_val <= 80:
+        return "偏強區間 (50-80)"
+    return "高檔超買 (>80)"
 
 
-def pyramid_detail(k_value, cash_twd):
-    if k_value is None:
-        return {"triggered": False, "tier": "無資料", "suggested_amount": 0, "message": pyramid_suggestion(None), "cash_after": cash_twd}
-    if k_value < 20:
-        amt, tier = 50000, "K < 20（極端恐慌）"
-    elif k_value < 30:
-        amt, tier = 30000, "K < 30（顯著超賣）"
-    elif k_value < 40:
-        amt, tier = 20000, "K < 40（弱勢回檔）"
-    elif k_value < 50:
-        amt, tier = 10000, "K < 50（輕度回檔）"
+def build_kd_overview(holdings_analysis):
+    """統整全持股 KD(9,3,3) 黃金交叉、死亡交叉、K/D 差值與超買超賣位階分析。"""
+    golden_cross = []
+    death_cross = []
+    oversold = []
+    overbought = []
+    bullish_count = 0
+    bearish_count = 0
+
+    for h in holdings_analysis:
+        k = h.get("k_value")
+        d = h.get("d_value")
+        sig = h.get("kd_signal")
+        if k is None or d is None:
+            continue
+        item = {"id": h["id"], "name": h["name"], "k": k, "d": d, "spread": h.get("kd_spread"), "signal": sig}
+        if sig == "黃金交叉":
+            golden_cross.append(item)
+        elif sig == "死亡交叉":
+            death_cross.append(item)
+        if k > d:
+            bullish_count += 1
+        elif k < d:
+            bearish_count += 1
+        if k < 20:
+            oversold.append(item)
+        elif k > 80:
+            overbought.append(item)
+
+    parts = []
+    if golden_cross:
+        parts.append("黃金交叉：" + "、".join(f"{x['id']}({x['k']}/{x['d']})" for x in golden_cross))
     else:
-        amt, tier = 0, "K ≥ 50（觀望區）"
+        parts.append("黃金交叉：無")
+    if death_cross:
+        parts.append("死亡交叉：" + "、".join(f"{x['id']}({x['k']}/{x['d']})" for x in death_cross))
+    else:
+        parts.append("死亡交叉：無")
+    parts.append(f"K>D 偏多 {bullish_count} 檔 / K<D 偏空 {bearish_count} 檔")
+    if oversold:
+        parts.append("低檔超賣(K<20)：" + "、".join(x["id"] for x in oversold))
+    if overbought:
+        parts.append("高檔超買(K>80)：" + "、".join(x["id"] for x in overbought))
+
     return {
-        "triggered": amt > 0,
-        "tier": tier,
-        "k_value": k_value,
-        "suggested_amount": amt,
-        "cash_available": cash_twd,
-        "cash_after": max(0, cash_twd - amt),
-        "message": pyramid_suggestion(k_value),
+        "golden_cross": golden_cross,
+        "death_cross": death_cross,
+        "oversold": oversold,
+        "overbought": overbought,
+        "bullish_count": bullish_count,
+        "bearish_count": bearish_count,
+        "summary_text": " ｜ ".join(parts),
     }
 
 
@@ -609,29 +638,30 @@ def build_structured_report(market_data, news, fx_rate, cash_twd, capitol_trades
 
             kd = tech.get("kd") or {}
             k_val = kd.get("k")
-            # 依保守防禦紀律給出具體診斷短評
-            notes = []
-            if h["id"] == "0050" and k_val is not None and k_val < 50:
-                notes.append(f"日K={k_val} 觸發金字塔加碼區間，可依紀律分批動用備用金")
-            elif tech.get("ma_trend") == "多頭排列":
-                notes.append("均線呈多頭排列，維持原定配置與定期定額即可，不追高")
-            elif tech.get("ma_trend") == "空頭排列":
-                notes.append("均線偏弱呈空頭排列，嚴守不攤平情緒紀律，靜待築底訊號")
-            elif profit_pct < -10:
-                notes.append("帳面回檔較深，聚焦長期核心價值，避免恐慌殺低")
-            elif profit_pct > 15:
-                notes.append("帳面獲利穩健，續抱參與長期複利")
-            else:
-                notes.append("波動落於常態區間，維持既定紀律續抱觀察")
+            d_val = kd.get("d")
+            kd_spread = round(k_val - d_val, 1) if (k_val is not None and d_val is not None) else None
+            kd_zone = kd_zone_label(k_val)
 
+            notes = []
             if kd.get("signal") == "黃金交叉":
-                notes.append("KD 剛出現黃金交叉，短線動能轉強")
+                notes.append(f"KD 黃金交叉（K={k_val} 上穿 D={d_val}），短線動能轉強")
             elif kd.get("signal") == "死亡交叉":
-                notes.append("KD 出現死亡交叉，留意短線震盪")
+                notes.append(f"KD 死亡交叉（K={k_val} 下穿 D={d_val}），留意短線回檔風險")
+            elif k_val is not None and k_val < 20:
+                notes.append(f"K={k_val} 進入低檔超賣區，留意低檔鈍化或黃金交叉止跌訊號")
+            elif k_val is not None and k_val > 80:
+                notes.append(f"K={k_val} 進入高檔超買區，提防高檔背離與短線震盪")
+            elif k_val is not None and d_val is not None:
+                notes.append(f"K({k_val}){'>' if k_val >= d_val else '<'}D({d_val})，{kd_zone}")
+
+            if tech.get("ma_trend") == "多頭排列":
+                notes.append("均線多頭排列，結構偏強")
+            elif tech.get("ma_trend") == "空頭排列":
+                notes.append("均線空頭排列，靜待築底")
             elif tech.get("rsi14") is not None and tech["rsi14"] < 30:
-                notes.append(f"RSI(14)={tech['rsi14']} 進入超賣區")
+                notes.append(f"RSI(14)={tech['rsi14']} 超賣")
             elif tech.get("rsi14") is not None and tech["rsi14"] > 70:
-                notes.append(f"RSI(14)={tech['rsi14']} 偏熱切勿追價")
+                notes.append(f"RSI(14)={tech['rsi14']} 偏熱")
 
             holdings_analysis.append({
                 "id": h["id"],
@@ -654,7 +684,11 @@ def build_structured_report(market_data, news, fx_rate, cash_twd, capitol_trades
                 "ma_trend": tech.get("ma_trend"),
                 "rsi14": tech.get("rsi14"),
                 "k_value": k_val,
-                "d_value": kd.get("d"),
+                "d_value": d_val,
+                "prev_k": kd.get("prev_k"),
+                "prev_d": kd.get("prev_d"),
+                "kd_spread": kd_spread,
+                "kd_zone": kd_zone,
                 "kd_signal": kd.get("signal"),
                 "drawdown_from_3m_high": tech.get("drawdown_from_3m_high"),
                 "congress_trades": entry.get("congress_trades", []),
@@ -676,22 +710,22 @@ def build_structured_report(market_data, news, fx_rate, cash_twd, capitol_trades
         if "market_value_twd" in item and total_assets > 0:
             item["weight_pct"] = round(item["market_value_twd"] / total_assets * 100, 1)
 
-    # 計算整體市場燈號（VIX + 0050 K值 + 大盤漲跌）
+    kd_overview = build_kd_overview(holdings_analysis)
+
+    # 計算整體市場燈號（VIX + 全組合 KD 強弱）
     vix = (market_data.get("^VIX") or {}).get("close")
-    k0050 = (market_data.get("0050") or {}).get("k_value")
-    if (vix is not None and vix >= 28) or (k0050 is not None and k0050 < 20):
-        sentiment = {"level": "caution_high", "emoji": "🔴", "label": "高度警戒 / 恐慌佈局區", "tone": "loss"}
-    elif (vix is not None and vix >= 20) or (k0050 is not None and k0050 < 40):
+    if (vix is not None and vix >= 28) or len(kd_overview["oversold"]) >= 3:
+        sentiment = {"level": "caution_high", "emoji": "🔴", "label": "高度警戒 / 多檔低檔超賣", "tone": "loss"}
+    elif (vix is not None and vix >= 20) or kd_overview["bearish_count"] > kd_overview["bullish_count"]:
         sentiment = {"level": "caution", "emoji": "🟠", "label": "謹慎防禦", "tone": "warn"}
-    elif vix is not None and vix < 15 and (k0050 is None or k0050 >= 65):
+    elif vix is not None and vix < 15 and kd_overview["bullish_count"] >= kd_overview["bearish_count"]:
         sentiment = {"level": "bullish", "emoji": "🟢", "label": "偏多穩定（切勿追高）", "tone": "gain"}
     else:
         sentiment = {"level": "neutral", "emoji": "🟡", "label": "中性震盪", "tone": "accent"}
 
-    k_val_0050 = market_data.get("0050", {}).get("k_value")
     return {
         "sentiment": sentiment,
-        "pyramid": pyramid_detail(k_val_0050, cash_twd),
+        "kd_overview": kd_overview,
         "portfolio_summary": {
             "total_cost_twd": round(total_cost_twd),
             "market_value_twd": round(total_mv_twd),
@@ -716,7 +750,7 @@ def build_fallback_markdown(market_data, structured):
     """當 Gemini API 因 429/503/逾時暫時不可用時，自動產出結構完整、數據詳盡的防禦型晨報。"""
     ps = structured["portfolio_summary"]
     sent = structured["sentiment"]
-    pyr = structured["pyramid"]
+    kd_ov = structured.get("kd_overview") or {}
 
     idx_map = [
         ("^TWII", "台股加權指數"),
@@ -735,6 +769,17 @@ def build_fallback_markdown(market_data, structured):
             idx_lines.append(f"- **{label} ({sym})**：{d['close']:,.2f} {chg_str}")
         else:
             idx_lines.append(f"- **{label} ({sym})**：暫無資料")
+
+    kd_lines = [f"- **全組合 KD 總覽**：{kd_ov.get('summary_text', '資料不足')}"]
+    for h in structured["holdings_analysis"]:
+        if "error" in h or h.get("k_value") is None:
+            continue
+        sp = h.get("kd_spread")
+        sp_str = f"K−D = {'+' if sp >= 0 else ''}{sp}" if sp is not None else ""
+        kd_lines.append(
+            f"- **{h['id']} {h['name']}**：K = **{h['k_value']}** / D = **{h['d_value']}**（{sp_str}）"
+            f"｜**{h.get('kd_signal', '')}**｜{h.get('kd_zone', '')}"
+        )
 
     holding_lines = []
     for h in structured["holdings_analysis"]:
@@ -784,18 +829,17 @@ def build_fallback_markdown(market_data, structured):
 
     return f"""### 【今日判斷】
 {sent['emoji']} **{sent['label']}**
-目前總資產約 **NT${ps['total_assets_twd']:,}**（持股市值 NT${ps['market_value_twd']:,} ＋ 備用現金 NT${ps['cash_twd']:,}，總報酬率 {'+' if ps['total_return_pct'] >= 0 else ''}{ps['total_return_pct']:.2f}%）。請嚴守既定配置與定期定額紀律，不因短線情緒追高殺低。
+目前總資產約 **NT${ps['total_assets_twd']:,}**（持股市值 NT${ps['market_value_twd']:,} ＋ 備用現金 NT${ps['cash_twd']:,}，總報酬率 {'+' if ps['total_return_pct'] >= 0 else ''}{ps['total_return_pct']:.2f}%）。請客觀追蹤各標的 KD 交叉轉折與均線結構，避免情緒化追高殺低。
 
 ### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】
 > **特別註明**：本區資料即時追蹤自 **Capitol Trades**（ https://www.capitoltrades.com/ ），涵蓋美國國會議員與政商巨頭依 STOCK Act 揭露之最新買賣動向，對產業政策與大型科技巨頭資金風向具高度參考價值。
 {chr(10).join(ct_lines)}
 
+### 【KD 黃金交叉／死亡交叉與技術關係分析】
+{chr(10).join(kd_lines)}
+
 ### 【市場摘要】
 {chr(10).join(idx_lines)}
-
-### 【金字塔加碼判斷】
-- **0050 狀態**：{pyr['message']}
-- **備用金規劃**：目前現金備用金 NT${ps['cash_twd']:,}；{'若執行本階梯加碼 NT$' + format(pyr['suggested_amount'], ',') + '，剩餘備用金將為 NT$' + format(pyr['cash_after'], ',') + '。' if pyr['triggered'] else '持續保留現金等待 K < 50 紀律買點。'}
 
 ### 【持股技術診斷與建議】
 {chr(10).join(holding_lines)}
@@ -815,7 +859,7 @@ def _compact_market_summary(market_data, structured):
     ct = structured.get("capitol_trades") or {}
     return {
         "portfolio_summary": structured["portfolio_summary"],
-        "pyramid": structured["pyramid"],
+        "kd_overview": structured["kd_overview"],
         "indices": indices,
         "holdings": structured["holdings_analysis"],
         "capitol_trades": {
@@ -830,19 +874,18 @@ def _compact_market_summary(market_data, structured):
 
 def build_prompt(market_data, structured):
     """建構深度詳細、數據與新聞並重的投資晨報 Prompt。
-    所有即時新聞、Capitol Trades 政商巨頭交易與技術指標皆已在 Python 端抓好並附上。"""
+    所有即時新聞、Capitol Trades 政商巨頭交易與 KD 技術指標皆已在 Python 端抓好並附上。"""
     ticker_list = " / ".join([h["id"] for h in HOLDINGS_TW] + [h["id"] for h in HOLDINGS_US])
     payload = _compact_market_summary(market_data, structured)
 
     return f"""你是一位資深、保守防禦型的私人財富投資分析師，服務對象是林義凱。
-下方已經為你整理好今日最新抓取的「全球市場指數、各檔持股完整技術指標（均線 MA5/20/60、KD、RSI14、1日/5日/20日漲跌、3個月回撤）、**Capitol Trades 美國政商巨頭最新揭露交易（特別重要！）**，以及今天最新抓取的真實新聞標題」。
+下方已經為你整理好今日最新抓取的「全球市場指數、各檔持股完整技術指標（均線 MA5/20/60、KD(9,3,3) 與黃金/死亡交叉、K−D 差值、RSI14、1日/5日/20日漲跌、3個月回撤）、**Capitol Trades 美國政商巨頭最新揭露交易（特別重要！）**，以及今天最新抓取的真實新聞標題」。
 請根據這些真實數據與新聞，撰寫一份**深入、具體、有數據支撐、條理清晰**的每日投資晨報。絕對不要憑空編造未提供的數據或新聞；個股持股建議僅針對下方「目前持股清單」，但在【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】區塊中，請完整解讀 `capitol_trades` 內的大額與重點巨頭交易。
 
 他的投資原則：
 - 重視下檔風險，不追高，不因短期情緒交易
 - ETF為核心，長期投資，台美跨市場分散
-- 每月 5 日 / 15 日定期定額買 0050、00646 各 NT$5,000
-- 0050 金字塔加碼法：日 K < 50 分階梯加碼（<50 +1萬、<40 +2萬、<30 +3萬、<20 +5萬），現金備用金 NT${CASH_TWD:,}
+- 重視 KD(9,3,3) 黃金交叉、死亡交叉、K/D 差值與高低檔位階（超賣 <20 / 超買 >80）的客觀技術判讀
 
 【目前持股清單】
 {ticker_list}
@@ -860,14 +903,16 @@ def build_prompt(market_data, structured):
 1. 若 `capitol_trades.holding_matches` 有任何與目前持股直接相關的交易（例如 SPCX、KLAC 等），請以 **【⚠️ 與持股直接相關】** 置頂強調，列出政商人物姓名、政黨／院別、買進或賣出、金額、交易日與揭露日。
 2. 精選 `capitol_trades.top_major_trades` 中金額最大（如 ≥ $50K、數十萬美元）或涉及大型科技／AI／半導體巨頭（如 MSFT、NVDA、AAPL 等）的關鍵交易，條列說明買賣方向與背後可能的政策／產業風向解讀（純屬公開申報情報追蹤，非跟單建議）。
 
+### 【KD 黃金交叉／死亡交叉與技術關係分析】
+根據 `kd_overview` 與各檔 `k_value`、`d_value`、`prev_k`、`prev_d`、`kd_spread`、`kd_signal`、`kd_zone` 進行純技術分析：
+1. 點出目前發生 **黃金交叉** 或 **死亡交叉** 的標的（若無也明確說明）。
+2. 分析各持股 K 值與 D 值的強弱關係（K > D 或 K < D、開口擴大或收斂）及所在位階（低檔超賣 <20 是否留意鈍化或止跌反彈、高檔超買 >80 是否提防背離）。
+
 ### 【市場摘要】
 整理美股三大指數、費半、台股、VIX 恐慌指數與美元/台幣匯率的收盤與漲跌表現，點出當前市場風險情緒（如 VIX 高低、半導體強弱、匯率對美股部位的影響）。
 
 ### 【持股技術診斷與建議】
 逐檔分析清單中每一檔持股（每檔 2-3 句，包含現價 vs 成本報酬率、均線排列與 KD/RSI 技術位置、近 5/20 日動能，以及保守防禦紀律建議）。若某檔有錯誤或缺漏，請誠實註明。
-
-### 【金字塔加碼判斷】
-明確說明 0050 目前日 K/D 數值、是否觸發哪一階梯、建議動用金額與加碼後剩餘現金水位提醒。
 
 ### 【焦點新聞與政策動向】
 根據上方 `news`（包含 `holdings`、`macro`、`policy`）整理 3-6 則與持股、半導體/AI 供應鏈、聯準會或川普關稅政策最相關的重點新聞，說明可能對目前投資組合造成的潛在影響方向（只做情境分析與風險提醒，不鼓勵頻繁進出）。若 `news` 為空則簡要說明今日暫無外部新聞摘要。
@@ -1080,11 +1125,9 @@ def main():
     if any("congress_trades" in v for v in market_data.values() if isinstance(v, dict)):
         ai_report += "\n\n（國會議員交易資料由 Disclosed Capitol 提供：disclosedcapitol.com）"
 
-    k_value = market_data.get("0050", {}).get("k_value")
     output = {
         "generated_at": datetime.now().isoformat(),
-        "pyramid_status": pyramid_suggestion(k_value),
-        "k_value_0050": k_value,
+        "kd_summary": structured["kd_overview"]["summary_text"],
         "ai_status": ai_status,
         "ai_model": ai_model,
         "ai_error": ai_error,

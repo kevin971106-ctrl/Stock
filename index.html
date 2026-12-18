@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="林義凱專屬台美跨市場投資戰情室：即時損益追蹤、0050 金字塔日K加碼監控、AI 每日深度晨報、量化技術診斷與即時焦點新聞。">
+  <meta name="description" content="林義凱專屬台美跨市場投資戰情室：即時損益追蹤、KD(9,3,3) 黃金／死亡交叉分析、Capitol Trades 政商巨頭情報、AI 每日深度晨報與即時焦點新聞。">
   <title>投資戰情室 LIVE｜林義凱私人投資組合與 AI 晨報</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A4D3E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='18' fill='white'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
       <nav class="nav-links" aria-label="主要導覽">
         <a href="#overview" class="nav-link active" data-nav="overview">總覽</a>
         <a href="#briefing" class="nav-link" data-nav="briefing">AI 晨報</a>
-        <a href="#technical" class="nav-link" data-nav="technical">金字塔與 K 線</a>
+        <a href="#technical" class="nav-link" data-nav="technical">KD 與 K 線</a>
         <a href="#holdings" class="nav-link" data-nav="holdings">持股明細</a>
         <a href="#discipline" class="nav-link" data-nav="discipline">晨報同步</a>
       </nav>
@@ -128,13 +128,13 @@
           </div>
         </div>
 
-        <div class="kpi-card" id="heroPyramidCard">
+        <div class="kpi-card" id="heroKdCard">
           <div class="kpi-label">
-            <span>0050 金字塔訊號</span>
-            <a href="#technical" style="font-size:0.72rem;color:var(--accent);text-decoration:none;">查看階梯 →</a>
+            <span>KD 交叉與強弱</span>
+            <a href="#technical" style="font-size:0.72rem;color:var(--accent);text-decoration:none;">查看雷達 →</a>
           </div>
-          <div id="heroPyramidValue" class="kpi-value">K = --</div>
-          <div id="heroPyramidMeta" class="kpi-meta">載入最新日 K 判斷中...</div>
+          <div id="heroKdValue" class="kpi-value">--</div>
+          <div id="heroKdMeta" class="kpi-meta">載入全持股 KD(9,3,3) 訊號中...</div>
         </div>
       </div>
 
@@ -207,7 +207,7 @@
             <span id="verdictEmoji" style="font-size:1.45rem;">🟡</span>
             <div>
               <div id="verdictLabel" class="verdict-title">市場狀態讀取中...</div>
-              <div id="reportPyramid" class="verdict-sub">正在載入 0050 金字塔與風險摘要</div>
+              <div id="reportKdSummary" class="verdict-sub">正在載入全持股 KD 交叉與技術摘要</div>
             </div>
           </div>
           <div id="verdictRightPill"></div>
@@ -312,51 +312,61 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 3: PYRAMID & K-LINE CHARTS ==================== -->
+    <!-- ==================== SECTION 3: KD CROSS & K-LINE CHARTS ==================== -->
     <section id="technical" class="section-block">
       <div class="section-header">
         <div>
-          <div class="section-kicker">Technical &amp; Pyramid Strategy</div>
-          <h2 class="section-title">0050 金字塔加碼與互動 K 線</h2>
+          <div class="section-kicker">Technical KD &amp; Momentum</div>
+          <h2 class="section-title">KD 黃金／死亡交叉與互動 K 線</h2>
         </div>
       </div>
 
       <div class="pyramid-grid">
-        <!-- Left: 0050 Pyramid & KD Monitor -->
-        <div class="card" id="pyramidCard">
-          <div class="card-header" style="margin-bottom:0.6rem;">
+        <!-- Left: Pure KD(9,3,3) Golden/Death Cross & Relationship Radar -->
+        <div class="card" id="kdRadarCard">
+          <div class="card-header" style="margin-bottom:0.65rem;">
             <div>
-              <h3 class="card-title">0050 金字塔智慧加碼</h3>
-              <p class="card-subtitle">固定依據 0050 日 K(9,3,3) 階梯紀律判斷</p>
+              <h3 class="card-title">KD(9,3,3) 交叉與關係分析</h3>
+              <p class="card-subtitle">純技術判讀黃金交叉、死亡交叉與 K／D 強弱位階</p>
             </div>
-            <span id="pyramidStateBadge" class="pill pill-neutral">待更新</span>
+            <span id="kdSignalBadge" class="pill pill-neutral">待更新</span>
           </div>
-
-          <p id="pyramidStatus" style="font-size:0.88rem;line-height:1.65;color:var(--ink);margin-bottom:0.75rem;">
-            正在計算 0050 日 K 值...
-          </p>
-
-          <div class="k-ladder">
-            <div class="k-step" id="step50"><div class="k-step-range">K ≥ 50</div><div class="k-step-amt">不加碼</div></div>
-            <div class="k-step" id="step40"><div class="k-step-range">K &lt; 50</div><div class="k-step-amt">+1萬</div></div>
-            <div class="k-step" id="step30"><div class="k-step-range">K &lt; 40</div><div class="k-step-amt">+2萬</div></div>
-            <div class="k-step" id="step20"><div class="k-step-range">K &lt; 30</div><div class="k-step-amt">+3萬</div></div>
-            <div class="k-step" id="step10"><div class="k-step-range">K &lt; 20</div><div class="k-step-amt">+5萬</div></div>
-          </div>
-
-          <hr style="border:none;border-top:1px solid var(--border);margin:1.15rem 0;">
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
-            <div style="flex:1;min-width:150px;">
-              <label for="kValueSelect" class="form-label">查詢任一持股 KD 狀態</label>
+            <div style="flex:1;min-width:145px;">
+              <label for="kValueSelect" class="form-label">選擇標的檢視 KD 關係</label>
               <select id="kValueSelect"></select>
             </div>
             <div style="text-align:right;">
               <div id="kValueLabel" class="form-label">0050 日 K / D</div>
-              <div id="kValue" class="serif-num" style="font-size:1.55rem;font-weight:700;">--</div>
+              <div id="kValue" class="serif-num" style="font-size:1.5rem;font-weight:700;">--</div>
             </div>
           </div>
-          <p id="kValueNote" class="card-subtitle" style="margin-top:0.55rem;"></p>
+
+          <!-- 0-100 KD Gauge -->
+          <div class="kd-meter-wrap">
+            <div class="kd-meter-track">
+              <span class="kd-meter-tick" style="left:20%;"></span>
+              <span class="kd-meter-tick" style="left:50%;"></span>
+              <span class="kd-meter-tick" style="left:80%;"></span>
+              <span id="kdMarkerD" class="kd-marker kd-marker-d" style="left:50%;" title="D 值"></span>
+              <span id="kdMarkerK" class="kd-marker kd-marker-k" style="left:50%;" title="K 值"></span>
+            </div>
+            <div class="kd-meter-scale">
+              <span>0 超賣</span>
+              <span>20</span>
+              <span>50 中軸</span>
+              <span>80</span>
+              <span>100 超買</span>
+            </div>
+          </div>
+
+          <p id="kValueNote" style="font-size:0.82rem;line-height:1.6;color:var(--ink-secondary);margin-bottom:0.85rem;"></p>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0;">
+
+          <div class="form-label" style="margin-bottom:0.3rem;">全持股 KD 交叉總覽（點選可切換圖表）</div>
+          <div id="kdRadarList" class="kd-radar-list"></div>
         </div>
 
         <!-- Right: Interactive Candlestick + MA + KD Chart -->
