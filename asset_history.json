@@ -508,5 +508,11 @@
     "total_assets": 2088498,
     "market_value": 2003382,
     "cash": 85116
+  },
+  {
+    "date": "2026-12-18",
+    "total_assets": 2142240,
+    "market_value": 2057124,
+    "cash": 85116
   }
 ]
