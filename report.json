@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-21T02:29:33.045579",
+  "generated_at": "2026-12-21T03:39:08.369866",
   "kd_summary": "黃金交叉：00646(43.1/30.8) ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX",
-  "ai_status": "ok",
-  "ai_model": "gemini-3.5-flash (v1beta)",
-  "ai_error": null,
+  "ai_status": "fallback",
+  "ai_model": null,
+  "ai_error": "gemini-2.5-flash(v1beta)=404, gemini-2.5-flash(v1)=404, gemini-2.5-flash-lite(v1beta)=404, gemini-2.5-flash-lite(v1)=404, gemini-flash-latest(v1beta)=503, gemini-flash-latest(v1)=404, gemini-3.5-flash(v1beta)=503, gemini-3.5-flash(v1)=ReadTimeout",
   "market_data": {
     "0050": {
       "name": "元大台灣50",
@@ -4206,10 +4206,10 @@
       "d_value": 86.7
     },
     "^TWII": {
-      "close": 39249.23,
+      "close": 39558.63,
       "prev_close": 38437.3789,
-      "change": 811.8511,
-      "change_pct": 2.11
+      "change": 1121.2511,
+      "change_pct": 2.92
     },
     "^GSPC": {
       "close": 7301.33,
@@ -4236,10 +4236,10 @@
       "change_pct": -14.67
     },
     "TWD=X": {
-      "close": 33.049,
+      "close": 33.053,
       "prev_close": 33.0989,
-      "change": -0.0499,
-      "change_pct": -0.15
+      "change": -0.0459,
+      "change_pct": -0.14
     }
   },
   "structured_report": {
@@ -4277,13 +4277,13 @@
       "summary_text": "黃金交叉：00646(43.1/30.8) ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX"
     },
     "portfolio_summary": {
-      "total_cost_twd": 2360214,
-      "market_value_twd": 2071931,
+      "total_cost_twd": 2360244,
+      "market_value_twd": 2071957,
       "cash_twd": 85116,
-      "total_assets_twd": 2157047,
-      "total_pnl_twd": -288283,
+      "total_assets_twd": 2157073,
+      "total_pnl_twd": -288287,
       "total_return_pct": -12.21,
-      "fx_rate": 33.049
+      "fx_rate": 33.053
     },
     "holdings_analysis": [
       {
@@ -4453,8 +4453,8 @@
         "shares": 40,
         "buy_price": 181.33,
         "close": 152.82,
-        "market_value_twd": 202022,
-        "pnl_twd": -37689,
+        "market_value_twd": 202046,
+        "pnl_twd": -37694,
         "profit_pct": -15.72,
         "grade": "C",
         "score": 39,
@@ -4541,10 +4541,10 @@
             "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9Ycjd2ejdwOFViemc1X2h3V2tFTGFTZ2NPdklYMnNMTWZxX1kwOFkxZ2tTUzhOZ1ZIYXJsdmttNDl5bldpYWVyazZ5MA?oc=5"
           },
           {
-            "title": "元大S&P500(00646)持股明細總覽",
+            "title": "復華S&P500成長(00924)成分股、持股明細總覽",
             "source": "口袋證券",
-            "published": "2026-12-17 08:00",
-            "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBualBmRmJvd0dfNmhVSkhKZEdDdm9vWlpvUVp4TWVnUy1oV0V4dlRBVUwzR0xVTkxWSlNTeXZFRlNOSXlxeXB3ZWllQ0hhc1l0RF9hVUJBMlBmZEk?oc=5"
+            "published": "2026-12-18 08:00",
+            "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFAwVmhPTU5oOENxd3ppLXExejlCZkR2RUhhcDFoWkZwQzZuRXVDT0ZjTEhxMkxwQ3IxdHRBZ1VvVU1DMzVhbHlNV0FROA?oc=5"
           },
           {
             "title": "基金：週四ETF及受益憑證淨值市價一覽表(二)",
@@ -4575,10 +4575,10 @@
         ],
         "00713": [
           {
-            "title": "00919、00713「7大ETF」換股！影響234萬人 長榮、陽明等6檔最夯",
+            "title": "已10萬人先跑！00713今除息「1張可領1250元」 填息率超過6成",
             "source": "Yahoo股市",
-            "published": "2026-12-16 09:35",
-            "link": "https://news.google.com/rss/articles/CBMi5AJBVV95cUxNY3ZZSXVWc0VncUd3NkU5RVB6dG95UVVXODJndUh6V1VNcTFYNXpiMzZicGt4aF9tYlBzR0xrdnhyeDNOOTBiQzE1ZmQxbEN6OGd0V2JoTzd3Z3Nfc0N6S1JpbVBJOXZiUTltbnduemE0R082cnNUU080cFExOWlHRlI1TVdhX0Z2eXN5YjI3SGQtVF8zM2NYSUFCNXVhaTVxMmppTDRtWUNtcVJnREZvdzhRMnRxZ3N5N2dYQWx3ZTVmVE5BWGJPbWp5akU3aHlFUnVrQWl0N21sWUVObkFoUGZSWUxpZmZGWkRrNnZrX09xaEk5X3hEazVXQnNvLThzWEhsZ2R3bHRjOElkT1pLS3R6cll6bDJuRHJSUGFqcGdfOVY1Wk9MbVVUQlBYSjA1cVFPOVZXUVNRUWlfV1NMTS1BSHE3WmxtZlRKQm5ZMFF5WE0tMmpxMGNJNHU2TUdRem94ag?oc=5"
+            "published": "2026-12-21 03:05",
+            "link": "https://news.google.com/rss/articles/CBMi6gJBVV95cUxPZ050eDluWkRfa2xNNjQ1ZEE2OXV2LUljM2FxOVlKTTVGaHhyUk9heEl3OVVDWG13QVptTi0xZlJpczFOSmF1cThxdFlVTTlKTWFIOFI1ZkhvbkEzX0NoZURoS2pYdG9RMVdKSzNoV3RpLWFWRjUxdDJhbEdsdGMwNEpQalpWdGN1b3c5bVFmQWh1MXNQYnRCQkRZUWxmZDNteUtuYUJwdDhQXzNQV1ZSSV9iMXhiVGJnaUFNanZDVkdJNEpzVWEtSFJFM3FMRmpFUC1DNUZUdVpWcTVhdk8xc0twOHZnbGhiX3F0dEFBZWIySFNuTGZPVnFCRVZxWmpYTkkyVHg0YlZyejdQdEE1WGhaSTVzZVplT0U5UkdMNEg2QTVDemJQSzFoVlZHcEwtYVBTdGk4S3U4LUNyUEpEMmhSM2lDNkIwakxNMnN1eFcwa05na1J3ZUFlaFdYX1ZLSUVYd1o1MUN4dw?oc=5"
           },
           {
             "title": "00919、00918、00981A年末最後配息潮來了！2026年12月39檔ETF除息、最後買進日一次看",
@@ -4686,10 +4686,10 @@
           "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1KM0J1UHo3WWliM0NXTUpLQjZabDczUzZQN1d0b2stVE9FTlRab1BSYi1FcjZwZHlzZTVyemJESmdoeEpoYWVhZkhHbUV3dw?oc=5"
         },
         {
-          "title": "【12/11 美股盤後焦點】費半漲 4.24%，AI 算力股續跌",
-          "source": "口袋證券",
-          "published": "2026-12-14 03:23",
-          "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1LTnF2bkxjenp0UklCWU0xRTkzb2s1RFZFck0xR204Z0dXbEVVSERtMXdrODgzb181aWYzbU1nQlJhUUJCTGZONVJ3U2g1a0M5Q0VSMFJnQkFiLWE4SG41Q09DR2MxQQ?oc=5"
+          "title": "台指期夜盤狂飆935點！川普釋晶片利多、美光喜迎85億美元合作案台股反攻3萬8仍有考驗- 上市櫃",
+          "source": "旺得富理財網",
+          "published": "2026-12-17 00:02",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE12Yk0yd3plYVBKSHo3Uzh6YjJhbWJxM3FiQXRucFViNm0tRlAxeW1NZmJlWU56OW9SaUIzNFRjamtvTXpBUjRTRmkwQUlqTUNwcFRWTl9lblkydklkMi1NdlpTLVU4WGpTd2c?oc=5"
         }
       ],
       "policy": [
@@ -4721,7 +4721,7 @@
     },
     "capitol_trades": {
       "source_url": "https://www.capitoltrades.com/",
-      "fetched_at": "2026-12-21T02:27:06.367656",
+      "fetched_at": "2026-12-21T03:36:23.916839",
       "holding_matches": [
         {
           "tx_id": 20003805107,
@@ -5314,5 +5314,5 @@
       }
     }
   },
-  "ai_report": "# 林義凱先生專屬私人財富投資晨報\n\n**報告日期**：2026 年 12 月 18 日  \n**首席資產分析師**：資深防禦型投資分析團隊  \n**資產總覽**：總資產 2,157,047 TWD ｜ 帳面損益 -288,283 TWD (-12.21%) ｜ 可用現金 85,116 TWD (3.95%)\n\n---\n\n### 【今日判斷】\n🟢 **偏多（短線反彈）與 🟡 中性防禦（中長期均線壓制）並存**\n\n**核心總結**：今日全球市場迎來顯著的風險情緒修復，VIX 恐慌指數大跌 14.67% 至 17.39，台股與美股主科技指數同步強彈。目前持股清單中 7 檔標的之 KD 指標全數呈現 `K > D` 的偏多多頭扣抵位階，且 **00646（元大S&P500）出現客觀的 KD 黃金交叉**。\n\n**紀律提醒**：雖然短線止跌訊號明確，但整體投資組合帳面仍處於 -12.21% 的修復期，且 00919 均線仍呈空頭排列、SPCX 已進入 `K=90.2` 的高檔超買區。請義凱先生恪守防禦原則：「**不追高超買標的、耐性等待均線扣抵走平、維持 3"
+  "ai_report": "### 【今日判斷】\n🟡 **中性震盪**\n目前總資產約 **NT$2,157,073**（持股市值 NT$2,071,957 ＋ 備用現金 NT$85,116，總報酬率 -12.21%）。請客觀追蹤各標的 KD 交叉轉折與均線結構，避免情緒化追高殺低。\n\n### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】\n> **特別註明**：本區資料即時追蹤自 **Capitol Trades**（ https://www.capitoltrades.com/ ），涵蓋美國國會議員與政商巨頭依 STOCK Act 揭露之最新買賣動向，對產業政策與大型科技巨頭資金風向具高度參考價值。\n- **【⚠️ 與持股直接相關】SPCX（SPACE EXPLORATION TECHS CORP）**：William Timmons（共和黨・眾議院）於 2026-11-17 **賣出 $75K** @ $141.7（揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805107\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**賣出 $750K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805101\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**買進 $750K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805104\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**賣出 $375K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805098\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**買進 $375K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805102\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**賣出 $175K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805099\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**買進 $175K**（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805103\n- **MSFT（Microsoft Corp）**：Joshua Gottheimer（民主黨・眾議院）**買進 $75K** @ $521.125（交易日 2026-11-11，揭露日 2026-12-16） https://www.capitoltrades.com/trades/20003805097\n\n### 【KD 黃金交叉／死亡交叉與技術關係分析】\n- **全組合 KD 總覽**：黃金交叉：00646(43.1/30.8) ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX\n- **0050 元大台灣50**：K = **46.3** / D = **31.7**（K−D = +14.6）｜**K > D 偏多**｜偏弱整理 (20-50)\n- **00646 元大S&P500**：K = **43.1** / D = **30.8**（K−D = +12.3）｜**黃金交叉**｜偏弱整理 (20-50)\n- **00662 富邦NASDAQ**：K = **60.1** / D = **43.0**（K−D = +17.1）｜**K > D 偏多**｜偏強區間 (50-80)\n- **00713 元大台灣高息低波**：K = **46.4** / D = **40.6**（K−D = +5.8）｜**K > D 偏多**｜偏弱整理 (20-50)\n- **00919 群益台灣精選高息**：K = **33.3** / D = **22.8**（K−D = +10.5）｜**K > D 偏多**｜偏弱整理 (20-50)\n- **KLAC KLA Corporation**：K = **66.2** / D = **47.1**（K−D = +19.1）｜**K > D 偏多**｜偏強區間 (50-80)\n- **SPCX SpaceX**：K = **90.2** / D = **86.7**（K−D = +3.5）｜**K > D 偏多**｜高檔超買 (>80)\n\n### 【市場摘要】\n- **台股加權指數 (^TWII)**：39,558.63 （+2.92%）\n- **標普 500 (^GSPC)**：7,301.33 （+1.46%）\n- **那斯達克 (^IXIC)**：24,888.18 （+1.92%）\n- **費城半導體 (^SOX)**：10,194.41 （+0.14%）\n- **VIX 恐慌指數 (^VIX)**：17.39 （-14.67%）\n- **美元／台幣匯率 (TWD=X)**：33.05 （-0.14%）\n\n### 【持股技術診斷與建議】\n- **0050 元大台灣50（評等 C）**：現價 NT$90.0（成本 NT$102.87，報酬 -12.51%）｜月線下整理｜KD(46.3/31.7，K > D 偏多) RSI 45.0 5日 +4.47% → K(46.3)>D(31.7)，偏弱整理 (20-50)\n- **00646 元大S&P500（評等 A）**：現價 NT$74.8（成本 NT$60.51，報酬 +23.62%）｜月線下整理｜KD(43.1/30.8，黃金交叉) RSI 47.3 5日 +2.12% → KD 黃金交叉（K=43.1 上穿 D=30.8），短線動能轉強\n- **00662 富邦NASDAQ（評等 C）**：現價 NT$23.05（成本 NT$101.66，報酬 -77.33%）｜站上月線偏多｜KD(60.1/43.0，K > D 偏多) RSI 14.9 5日 +5.49% → K(60.1)>D(43.0)，偏強區間 (50-80)；RSI(14)=14.9 超賣\n- **00713 元大台灣高息低波（評等 B）**：現價 NT$59.1（成本 NT$52.92，報酬 +11.68%）｜月線下整理｜KD(46.4/40.6，K > D 偏多) RSI 42.9 5日 +0.0% → K(46.4)>D(40.6)，偏弱整理 (20-50)\n- **00919 群益台灣精選高息（評等 C）**：現價 NT$25.64（成本 NT$23.76，報酬 +7.91%）｜空頭排列｜KD(33.3/22.8，K > D 偏多) RSI 33.1 5日 -3.21% → K(33.3)>D(22.8)，偏弱整理 (20-50)；均線空頭排列，靜待築底\n- **KLAC KLA Corporation（評等 C）**：現價 $152.82（成本 $181.33，報酬 -15.72%）｜站上月線偏多｜KD(66.2/47.1，K > D 偏多) RSI 54.4 5日 +7.54% → K(66.2)>D(47.1)，偏強區間 (50-80)\n- **SPCX SpaceX（評等 B）**：現價 $154.0（成本 $138.94，報酬 +10.84%）｜站上月線偏多｜KD(90.2/86.7，K > D 偏多) RSI 62.7 5日 +6.38% → K=90.2 進入高檔超買區，提防高檔背離與短線震盪\n\n### 【本週焦點新聞】\n- 聯準會鷹派立場已見頂 大摩：第二次抄底機會來了（Yahoo股市） https://news.google.com/rss/articles/CBMi2gJBVV95cUxQNWRtamF4TlhGZ1BxZm5kTmMtdFRZX2xHdm9UOFI1MVA3dHZjSmJ0bVlsR3FkOU1HQzJkTm1hajdzWVI0dmVmSW95TXp3ZWlYeHZ3UDZHd2JCaC0wQXFlMmVqWkstOTN5ZmJSOWtFNWVSUWw1eF9DdjBHdjdEVzE5MWZURHhUbU8td2hLdFNhTkwzUEstVEw4MDJiWEhWTTFpS1BKVWwtOWtnWVZqWU5ERlozOFBvZDQ2VG9vVkw2bkc5djBiR0JxQXROTGg2ZFdVRS1Pa0oxUXZsOXZJcjJnUVFIUDJtMTgwQmhXSmxXOVUybkdpU3VkZjVvWGhjd21qZG50TjJoQmdwd1R6b2FRUUJSRGRobW9MRGxxT3lHNDlKaThheGUwT2Z5aV90VGl3VjBTVjVBamhLU0VyVFczUXFmSVJaMkVqLUt1RUwzcVNkaEpha0pmTjNB?oc=5\n- 郭恭克：耐心等待「賤取如珠玉」（財訊） https://news.google.com/rss/articles/CBMie0FVX3lxTE41UEVfMnRwS2VKNHVhX3owY3ZLX0FZcmFndXJnREh3TDk2RzNwS0VXcDNrWktidGxWVWhPbzZQdmZsb2liMGhoSEpHdk1WdlRNVWhXQjNvcTRUQjJTSFl6SlVvdHFZekdhNWNtT2VsbDhJSWl4NmpuVjZIVQ?oc=5\n- 大摩喊美股第2次上車機會來了！Fed最鷹時刻已過 兩大族群有望回穩（鉅亨網） https://news.google.com/rss/articles/CBMiT0FVX3lxTFBpZDBuQXdHTHpDZEQyUExWOGpSM1JaV3E0TXhybHhCN2UzQWNyMkJEZGZDeU51SDJudlRNUDluWS1uUVZ5eHhzU0pqMjhaelE?oc=5\n- AI熱潮及聯準會升息引發投資人疑慮　美股收盤挫跌（經濟日報） https://news.google.com/rss/articles/CBMiXEFVX3lxTFBScjNubThKMm81aDRBZ0dtT3BQQTBSaHBWeWJEd2tDV0JQNi1aRXI4QzUyd1NVQUxuUTNhV2VmcVVnU1hpaC1LRHh6ZFhrUHhuZlBlbmhPZFpLQkUx0gFiQVVfeXFMUG9wVWJZV2FjbTRJdVpCaHRjZ050UDhFaVkxSXU2Z0lnN25DYmU1b0h0RDJUTXgzT0JuWUl5NDltTGQzZFpYZDNNMzl2S0tyazNwQVNtRE1zbDRSVGhzNDUyclE?oc=5\n"
 }
