@@ -1,23 +1,16 @@
 {
-  "generated_at": "2026-12-22T04:06:20.994974",
-  "kd_summary": "黃金交叉：無 ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX",
-  "ai_status": "fallback",
-  "ai_model": null,
-  "ai_error": "gemini-2.5-flash(v1beta)=404, gemini-2.5-flash(v1)=404, gemini-2.5-flash-lite(v1beta)=404, gemini-2.5-flash-lite(v1)=404, gemini-flash-latest(v1beta)=ReadTimeout, gemini-flash-latest(v1)=404, gemini-3.5-flash(v1beta)=503, gemini-3.5-flash(v1)=503",
+  "generated_at": "2026-12-23T03:30:36.898891",
+  "kd_summary": "黃金交叉：無 ｜ 死亡交叉：00713(34.7/39.0) ｜ K>D 偏多 6 檔 / K<D 偏空 1 檔 ｜ 高檔超買(K>80)：SPCX",
+  "ai_status": "ok",
+  "ai_model": "gemini-3.5-flash (v1beta)",
+  "ai_error": null,
   "market_data": {
     "0050": {
       "name": "元大台灣50",
-      "close": 93.15,
+      "close": 90.45,
       "buy_price": 102.87,
       "shares": 5990,
       "history": [
-        {
-          "date": "2026-08-24",
-          "open": 104.65,
-          "high": 104.8,
-          "low": 103.8,
-          "close": 103.8
-        },
         {
           "date": "2026-08-25",
           "open": 102.9,
@@ -577,46 +570,46 @@
           "high": 93.25,
           "low": 91.15,
           "close": 93.15
+        },
+        {
+          "date": "2026-12-22",
+          "open": 91.95,
+          "high": 92.75,
+          "low": 90.35,
+          "close": 90.45
         }
       ],
       "technicals": {
-        "prev_close": 90.0,
-        "change": 3.15,
-        "change_pct": 3.5,
-        "ret_5d": 7.01,
-        "ret_20d": 7.07,
-        "ma5": 88.92,
-        "ma20": 92.06,
-        "ma60": 100.84,
-        "ma_trend": "站上月線偏多",
-        "rsi14": 50.3,
+        "prev_close": 93.15,
+        "change": -2.7,
+        "change_pct": -2.9,
+        "ret_5d": 6.41,
+        "ret_20d": -5.49,
+        "ma5": 90.01,
+        "ma20": 91.8,
+        "ma60": 100.49,
+        "ma_trend": "月線下整理",
+        "rsi14": 46.2,
         "kd": {
-          "k": 63.9,
-          "d": 42.4,
-          "prev_k": 46.3,
-          "prev_d": 31.7,
+          "k": 67.6,
+          "d": 50.8,
+          "prev_k": 63.9,
+          "prev_d": 42.4,
           "signal": "K > D 偏多"
         },
         "high_3m": 116.6,
         "low_3m": 82.05,
-        "drawdown_from_3m_high": -20.11
+        "drawdown_from_3m_high": -22.43
       },
-      "k_value": 63.9,
-      "d_value": 42.4
+      "k_value": 67.6,
+      "d_value": 50.8
     },
     "00646": {
       "name": "元大S&P500",
-      "close": 76.2,
+      "close": 76.65,
       "buy_price": 60.51,
       "shares": 4000,
       "history": [
-        {
-          "date": "2026-08-24",
-          "open": 76.8,
-          "high": 76.95,
-          "low": 76.75,
-          "close": 76.75
-        },
         {
           "date": "2026-08-25",
           "open": 76.75,
@@ -1176,46 +1169,46 @@
           "high": 76.25,
           "low": 75.9,
           "close": 76.2
+        },
+        {
+          "date": "2026-12-22",
+          "open": 76.25,
+          "high": 76.7,
+          "low": 76.25,
+          "close": 76.65
         }
       ],
       "technicals": {
-        "prev_close": 74.8,
-        "change": 1.4,
-        "change_pct": 1.87,
-        "ret_5d": 3.11,
-        "ret_20d": 3.74,
-        "ma5": 74.02,
-        "ma20": 75.08,
-        "ma60": 76.93,
+        "prev_close": 76.2,
+        "change": 0.45,
+        "change_pct": 0.59,
+        "ret_5d": 4.43,
+        "ret_20d": 1.66,
+        "ma5": 74.67,
+        "ma20": 75.15,
+        "ma60": 76.92,
         "ma_trend": "站上月線偏多",
-        "rsi14": 53.9,
+        "rsi14": 55.8,
         "kd": {
-          "k": 61.7,
-          "d": 41.1,
-          "prev_k": 43.1,
-          "prev_d": 30.8,
+          "k": 74.1,
+          "d": 52.1,
+          "prev_k": 61.7,
+          "prev_d": 41.1,
           "signal": "K > D 偏多"
         },
         "high_3m": 79.7,
         "low_3m": 71.7,
-        "drawdown_from_3m_high": -4.39
+        "drawdown_from_3m_high": -3.83
       },
-      "k_value": 61.7,
-      "d_value": 41.1
+      "k_value": 74.1,
+      "d_value": 52.1
     },
     "00662": {
       "name": "富邦NASDAQ",
-      "close": 23.69,
+      "close": 23.58,
       "buy_price": 101.66,
       "shares": 4000,
       "history": [
-        {
-          "date": "2026-08-24",
-          "open": 119.9,
-          "high": 119.95,
-          "low": 119.3,
-          "close": 119.3
-        },
         {
           "date": "2026-08-25",
           "open": 118.85,
@@ -1747,46 +1740,46 @@
           "high": 23.71,
           "low": 23.49,
           "close": 23.69
+        },
+        {
+          "date": "2026-12-22",
+          "open": 23.63,
+          "high": 23.69,
+          "low": 23.56,
+          "close": 23.58
         }
       ],
       "technicals": {
-        "prev_close": 23.05,
-        "change": 0.64,
-        "change_pct": 2.78,
-        "ret_5d": 6.14,
-        "ret_20d": 8.47,
-        "ma5": 22.71,
-        "ma20": 22.6,
-        "ma60": 80.94,
+        "prev_close": 23.69,
+        "change": -0.11,
+        "change_pct": -0.46,
+        "ret_5d": 6.22,
+        "ret_20d": 4.11,
+        "ma5": 22.98,
+        "ma20": 22.64,
+        "ma60": 79.36,
         "ma_trend": "站上月線偏多",
-        "rsi14": 17.2,
+        "rsi14": 17.1,
         "kd": {
-          "k": 73.1,
-          "d": 53.0,
-          "prev_k": 60.1,
-          "prev_d": 43.0,
+          "k": 79.9,
+          "d": 62.0,
+          "prev_k": 73.1,
+          "prev_d": 53.0,
           "signal": "K > D 偏多"
         },
         "high_3m": 127.7,
         "low_3m": 21.56,
-        "drawdown_from_3m_high": -81.45
+        "drawdown_from_3m_high": -81.53
       },
-      "k_value": 73.1,
-      "d_value": 53.0
+      "k_value": 79.9,
+      "d_value": 62.0
     },
     "00713": {
       "name": "元大台灣高息低波",
-      "close": 58.4,
+      "close": 58.0,
       "buy_price": 52.92,
       "shares": 8000,
       "history": [
-        {
-          "date": "2026-08-24",
-          "open": 61.65,
-          "high": 61.7,
-          "low": 61.25,
-          "close": 61.4
-        },
         {
           "date": "2026-08-25",
           "open": 61.45,
@@ -2346,46 +2339,46 @@
           "high": 58.65,
           "low": 57.9,
           "close": 58.4
+        },
+        {
+          "date": "2026-12-22",
+          "open": 58.4,
+          "high": 58.65,
+          "low": 58.0,
+          "close": 58.0
         }
       ],
       "technicals": {
-        "prev_close": 59.1,
-        "change": -0.7,
-        "change_pct": -1.18,
-        "ret_5d": -1.43,
-        "ret_20d": 0.69,
-        "ma5": 58.66,
-        "ma20": 59.42,
-        "ma60": 62.19,
+        "prev_close": 58.4,
+        "change": -0.4,
+        "change_pct": -0.68,
+        "ret_5d": -0.77,
+        "ret_20d": -5.54,
+        "ma5": 58.57,
+        "ma20": 59.25,
+        "ma60": 62.09,
         "ma_trend": "空頭排列",
-        "rsi14": 39.1,
+        "rsi14": 37.1,
         "kd": {
-          "k": 42.5,
-          "d": 41.2,
-          "prev_k": 46.4,
-          "prev_d": 40.6,
-          "signal": "K > D 偏多"
+          "k": 34.7,
+          "d": 39.0,
+          "prev_k": 42.5,
+          "prev_d": 41.2,
+          "signal": "死亡交叉"
         },
         "high_3m": 66.65,
         "low_3m": 57.5,
-        "drawdown_from_3m_high": -12.38
+        "drawdown_from_3m_high": -12.98
       },
-      "k_value": 42.5,
-      "d_value": 41.2
+      "k_value": 34.7,
+      "d_value": 39.0
     },
     "00919": {
       "name": "群益台灣精選高息",
-      "close": 26.29,
+      "close": 26.15,
       "buy_price": 23.76,
       "shares": 18000,
       "history": [
-        {
-          "date": "2026-08-24",
-          "open": 30.8,
-          "high": 30.87,
-          "low": 30.59,
-          "close": 30.65
-        },
         {
           "date": "2026-08-25",
           "open": 30.7,
@@ -2945,36 +2938,43 @@
           "high": 26.44,
           "low": 25.73,
           "close": 26.29
+        },
+        {
+          "date": "2026-12-22",
+          "open": 26.21,
+          "high": 26.35,
+          "low": 26.12,
+          "close": 26.15
         }
       ],
       "technicals": {
-        "prev_close": 25.64,
-        "change": 0.65,
-        "change_pct": 2.54,
-        "ret_5d": -0.79,
-        "ret_20d": -3.06,
-        "ma5": 25.66,
-        "ma20": 27.42,
-        "ma60": 30.14,
+        "prev_close": 26.29,
+        "change": -0.14,
+        "change_pct": -0.53,
+        "ret_5d": 0.73,
+        "ret_20d": -11.36,
+        "ma5": 25.69,
+        "ma20": 27.25,
+        "ma60": 30.04,
         "ma_trend": "月線下整理",
-        "rsi14": 39.0,
+        "rsi14": 38.2,
         "kd": {
-          "k": 44.7,
-          "d": 30.1,
-          "prev_k": 33.3,
-          "prev_d": 22.8,
+          "k": 51.2,
+          "d": 37.2,
+          "prev_k": 44.7,
+          "prev_d": 30.1,
           "signal": "K > D 偏多"
         },
         "high_3m": 33.19,
         "low_3m": 23.63,
-        "drawdown_from_3m_high": -20.79
+        "drawdown_from_3m_high": -21.21
       },
-      "k_value": 44.7,
-      "d_value": 30.1
+      "k_value": 51.2,
+      "d_value": 37.2
     },
     "KLAC": {
       "name": "KLA Corporation",
-      "close": 147.04,
+      "close": 138.395,
       "buy_price": 181.33,
       "shares": 40,
       "history": [
@@ -3569,8 +3569,8 @@
       ],
       "technicals": {
         "prev_close": 152.82,
-        "change": -5.78,
-        "change_pct": -3.78,
+        "change": -14.425,
+        "change_pct": -9.44,
         "ret_5d": 8.68,
         "ret_20d": 15.9,
         "ma5": 144.96,
@@ -3594,7 +3594,7 @@
     },
     "SPCX": {
       "name": "SpaceX",
-      "close": 151.77,
+      "close": 150.35,
       "buy_price": 138.94,
       "shares": 1,
       "history": [
@@ -4189,8 +4189,8 @@
       ],
       "technicals": {
         "prev_close": 154.0,
-        "change": -2.23,
-        "change_pct": -1.45,
+        "change": -3.65,
+        "change_pct": -2.37,
         "ret_5d": 3.28,
         "ret_20d": 18.77,
         "ma5": 150.93,
@@ -4213,40 +4213,40 @@
       "d_value": 86.8
     },
     "^TWII": {
-      "close": 39147.68,
+      "close": 37458.41,
       "prev_close": 39520.6914,
-      "change": -373.0114,
-      "change_pct": -0.94
+      "change": -2062.2814,
+      "change_pct": -5.22
     },
     "^GSPC": {
-      "close": 7349.16,
-      "prev_close": 7301.3301,
-      "change": 47.8299,
-      "change_pct": 0.66
+      "close": 7318.07,
+      "prev_close": 7349.1602,
+      "change": -31.0902,
+      "change_pct": -0.42
     },
     "^IXIC": {
-      "close": 25017.283,
-      "prev_close": 24888.1797,
-      "change": 129.1033,
-      "change_pct": 0.52
+      "close": 24745.98,
+      "prev_close": 25017.2793,
+      "change": -271.2993,
+      "change_pct": -1.08
     },
     "^SOX": {
-      "close": 10125.616,
-      "prev_close": 10194.4102,
-      "change": -68.7942,
-      "change_pct": -0.67
+      "close": 9662.635,
+      "prev_close": 10125.6201,
+      "change": -462.9851,
+      "change_pct": -4.57
     },
     "^VIX": {
-      "close": 17.0,
-      "prev_close": 17.39,
-      "change": -0.39,
-      "change_pct": -2.24
+      "close": 17.35,
+      "prev_close": 17.0,
+      "change": 0.35,
+      "change_pct": 2.06
     },
     "TWD=X": {
-      "close": 33.08,
-      "prev_close": 33.1038,
-      "change": -0.0238,
-      "change_pct": -0.07
+      "close": 33.109,
+      "prev_close": 33.0157,
+      "change": 0.0933,
+      "change_pct": 0.28
     }
   },
   "structured_report": {
@@ -4258,7 +4258,16 @@
     },
     "kd_overview": {
       "golden_cross": [],
-      "death_cross": [],
+      "death_cross": [
+        {
+          "id": "00713",
+          "name": "元大台灣高息低波",
+          "k": 34.7,
+          "d": 39.0,
+          "spread": -4.3,
+          "signal": "死亡交叉"
+        }
+      ],
       "oversold": [],
       "overbought": [
         {
@@ -4270,18 +4279,18 @@
           "signal": "K > D 偏多"
         }
       ],
-      "bullish_count": 7,
-      "bearish_count": 0,
-      "summary_text": "黃金交叉：無 ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX"
+      "bullish_count": 6,
+      "bearish_count": 1,
+      "summary_text": "黃金交叉：無 ｜ 死亡交叉：00713(34.7/39.0) ｜ K>D 偏多 6 檔 / K<D 偏空 1 檔 ｜ 高檔超買(K>80)：SPCX"
     },
     "portfolio_summary": {
-      "total_cost_twd": 2360443,
-      "market_value_twd": 2097532,
+      "total_cost_twd": 2360658,
+      "market_value_twd": 2065678,
       "cash_twd": 85116,
-      "total_assets_twd": 2182648,
-      "total_pnl_twd": -262911,
-      "total_return_pct": -11.14,
-      "fx_rate": 33.08
+      "total_assets_twd": 2150794,
+      "total_pnl_twd": -294979,
+      "total_return_pct": -12.5,
+      "fx_rate": 33.109
     },
     "holdings_analysis": [
       {
@@ -4290,31 +4299,31 @@
         "currency": "TWD",
         "shares": 5990,
         "buy_price": 102.87,
-        "close": 93.15,
-        "market_value_twd": 557968,
-        "pnl_twd": -58223,
-        "profit_pct": -9.45,
-        "grade": "B",
-        "score": 45,
-        "change_pct": 3.5,
-        "ret_5d": 7.01,
-        "ret_20d": 7.07,
-        "ma5": 88.92,
-        "ma20": 92.06,
-        "ma60": 100.84,
-        "ma_trend": "站上月線偏多",
-        "rsi14": 50.3,
-        "k_value": 63.9,
-        "d_value": 42.4,
-        "prev_k": 46.3,
-        "prev_d": 31.7,
-        "kd_spread": 21.5,
+        "close": 90.45,
+        "market_value_twd": 541796,
+        "pnl_twd": -74396,
+        "profit_pct": -12.07,
+        "grade": "C",
+        "score": 41,
+        "change_pct": -2.9,
+        "ret_5d": 6.41,
+        "ret_20d": -5.49,
+        "ma5": 90.01,
+        "ma20": 91.8,
+        "ma60": 100.49,
+        "ma_trend": "月線下整理",
+        "rsi14": 46.2,
+        "k_value": 67.6,
+        "d_value": 50.8,
+        "prev_k": 63.9,
+        "prev_d": 42.4,
+        "kd_spread": 16.8,
         "kd_zone": "偏強區間 (50-80)",
         "kd_signal": "K > D 偏多",
-        "drawdown_from_3m_high": -20.11,
+        "drawdown_from_3m_high": -22.43,
         "congress_trades": [],
-        "discipline_note": "K(63.9)>D(42.4)，偏強區間 (50-80)",
-        "weight_pct": 25.6
+        "discipline_note": "K(67.6)>D(50.8)，偏強區間 (50-80)",
+        "weight_pct": 25.2
       },
       {
         "id": "00646",
@@ -4322,31 +4331,31 @@
         "currency": "TWD",
         "shares": 4000,
         "buy_price": 60.51,
-        "close": 76.2,
-        "market_value_twd": 304800,
-        "pnl_twd": 62760,
-        "profit_pct": 25.93,
+        "close": 76.65,
+        "market_value_twd": 306600,
+        "pnl_twd": 64560,
+        "profit_pct": 26.67,
         "grade": "A",
-        "score": 72,
-        "change_pct": 1.87,
-        "ret_5d": 3.11,
-        "ret_20d": 3.74,
-        "ma5": 74.02,
-        "ma20": 75.08,
-        "ma60": 76.93,
+        "score": 76,
+        "change_pct": 0.59,
+        "ret_5d": 4.43,
+        "ret_20d": 1.66,
+        "ma5": 74.67,
+        "ma20": 75.15,
+        "ma60": 76.92,
         "ma_trend": "站上月線偏多",
-        "rsi14": 53.9,
-        "k_value": 61.7,
-        "d_value": 41.1,
-        "prev_k": 43.1,
-        "prev_d": 30.8,
-        "kd_spread": 20.6,
+        "rsi14": 55.8,
+        "k_value": 74.1,
+        "d_value": 52.1,
+        "prev_k": 61.7,
+        "prev_d": 41.1,
+        "kd_spread": 22.0,
         "kd_zone": "偏強區間 (50-80)",
         "kd_signal": "K > D 偏多",
-        "drawdown_from_3m_high": -4.39,
+        "drawdown_from_3m_high": -3.83,
         "congress_trades": [],
-        "discipline_note": "K(61.7)>D(41.1)，偏強區間 (50-80)",
-        "weight_pct": 14.0
+        "discipline_note": "K(74.1)>D(52.1)，偏強區間 (50-80)",
+        "weight_pct": 14.3
       },
       {
         "id": "00662",
@@ -4354,31 +4363,31 @@
         "currency": "TWD",
         "shares": 4000,
         "buy_price": 101.66,
-        "close": 23.69,
-        "market_value_twd": 94760,
-        "pnl_twd": -311880,
-        "profit_pct": -76.7,
+        "close": 23.58,
+        "market_value_twd": 94320,
+        "pnl_twd": -312320,
+        "profit_pct": -76.81,
         "grade": "C",
         "score": 32,
-        "change_pct": 2.78,
-        "ret_5d": 6.14,
-        "ret_20d": 8.47,
-        "ma5": 22.71,
-        "ma20": 22.6,
-        "ma60": 80.94,
+        "change_pct": -0.46,
+        "ret_5d": 6.22,
+        "ret_20d": 4.11,
+        "ma5": 22.98,
+        "ma20": 22.64,
+        "ma60": 79.36,
         "ma_trend": "站上月線偏多",
-        "rsi14": 17.2,
-        "k_value": 73.1,
-        "d_value": 53.0,
-        "prev_k": 60.1,
-        "prev_d": 43.0,
-        "kd_spread": 20.1,
+        "rsi14": 17.1,
+        "k_value": 79.9,
+        "d_value": 62.0,
+        "prev_k": 73.1,
+        "prev_d": 53.0,
+        "kd_spread": 17.9,
         "kd_zone": "偏強區間 (50-80)",
         "kd_signal": "K > D 偏多",
-        "drawdown_from_3m_high": -81.45,
+        "drawdown_from_3m_high": -81.53,
         "congress_trades": [],
-        "discipline_note": "K(73.1)>D(53.0)，偏強區間 (50-80)；RSI(14)=17.2 超賣",
-        "weight_pct": 4.3
+        "discipline_note": "K(79.9)>D(62.0)，偏強區間 (50-80)；RSI(14)=17.1 超賣",
+        "weight_pct": 4.4
       },
       {
         "id": "00713",
@@ -4386,31 +4395,31 @@
         "currency": "TWD",
         "shares": 8000,
         "buy_price": 52.92,
-        "close": 58.4,
-        "market_value_twd": 467200,
-        "pnl_twd": 43840,
-        "profit_pct": 10.36,
+        "close": 58.0,
+        "market_value_twd": 464000,
+        "pnl_twd": 40640,
+        "profit_pct": 9.6,
         "grade": "B",
-        "score": 47,
-        "change_pct": -1.18,
-        "ret_5d": -1.43,
-        "ret_20d": 0.69,
-        "ma5": 58.66,
-        "ma20": 59.42,
-        "ma60": 62.19,
+        "score": 48,
+        "change_pct": -0.68,
+        "ret_5d": -0.77,
+        "ret_20d": -5.54,
+        "ma5": 58.57,
+        "ma20": 59.25,
+        "ma60": 62.09,
         "ma_trend": "空頭排列",
-        "rsi14": 39.1,
-        "k_value": 42.5,
-        "d_value": 41.2,
-        "prev_k": 46.4,
-        "prev_d": 40.6,
-        "kd_spread": 1.3,
+        "rsi14": 37.1,
+        "k_value": 34.7,
+        "d_value": 39.0,
+        "prev_k": 42.5,
+        "prev_d": 41.2,
+        "kd_spread": -4.3,
         "kd_zone": "偏弱整理 (20-50)",
-        "kd_signal": "K > D 偏多",
-        "drawdown_from_3m_high": -12.38,
+        "kd_signal": "死亡交叉",
+        "drawdown_from_3m_high": -12.98,
         "congress_trades": [],
-        "discipline_note": "K(42.5)>D(41.2)，偏弱整理 (20-50)；均線空頭排列，靜待築底",
-        "weight_pct": 21.4
+        "discipline_note": "KD 死亡交叉（K=34.7 下穿 D=39.0），留意短線回檔風險；均線空頭排列，靜待築底",
+        "weight_pct": 21.6
       },
       {
         "id": "00919",
@@ -4418,31 +4427,31 @@
         "currency": "TWD",
         "shares": 18000,
         "buy_price": 23.76,
-        "close": 26.29,
-        "market_value_twd": 473220,
-        "pnl_twd": 45540,
-        "profit_pct": 10.65,
+        "close": 26.15,
+        "market_value_twd": 470700,
+        "pnl_twd": 43020,
+        "profit_pct": 10.06,
         "grade": "B",
-        "score": 49,
-        "change_pct": 2.54,
-        "ret_5d": -0.79,
-        "ret_20d": -3.06,
-        "ma5": 25.66,
-        "ma20": 27.42,
-        "ma60": 30.14,
+        "score": 52,
+        "change_pct": -0.53,
+        "ret_5d": 0.73,
+        "ret_20d": -11.36,
+        "ma5": 25.69,
+        "ma20": 27.25,
+        "ma60": 30.04,
         "ma_trend": "月線下整理",
-        "rsi14": 39.0,
-        "k_value": 44.7,
-        "d_value": 30.1,
-        "prev_k": 33.3,
-        "prev_d": 22.8,
-        "kd_spread": 14.6,
-        "kd_zone": "偏弱整理 (20-50)",
+        "rsi14": 38.2,
+        "k_value": 51.2,
+        "d_value": 37.2,
+        "prev_k": 44.7,
+        "prev_d": 30.1,
+        "kd_spread": 14.0,
+        "kd_zone": "偏強區間 (50-80)",
         "kd_signal": "K > D 偏多",
-        "drawdown_from_3m_high": -20.79,
+        "drawdown_from_3m_high": -21.21,
         "congress_trades": [],
-        "discipline_note": "K(44.7)>D(30.1)，偏弱整理 (20-50)",
-        "weight_pct": 21.7
+        "discipline_note": "K(51.2)>D(37.2)，偏強區間 (50-80)",
+        "weight_pct": 21.9
       },
       {
         "id": "KLAC",
@@ -4450,13 +4459,13 @@
         "currency": "USD",
         "shares": 40,
         "buy_price": 181.33,
-        "close": 147.04,
-        "market_value_twd": 194563,
-        "pnl_twd": -45373,
-        "profit_pct": -18.91,
+        "close": 138.395,
+        "market_value_twd": 183285,
+        "pnl_twd": -56861,
+        "profit_pct": -23.68,
         "grade": "C",
-        "score": 38,
-        "change_pct": -3.78,
+        "score": 37,
+        "change_pct": -9.44,
         "ret_5d": 8.68,
         "ret_20d": 15.9,
         "ma5": 144.96,
@@ -4474,7 +4483,7 @@
         "drawdown_from_3m_high": -29.54,
         "congress_trades": [],
         "discipline_note": "K(67.0)>D(53.7)，偏強區間 (50-80)",
-        "weight_pct": 8.9
+        "weight_pct": 8.5
       },
       {
         "id": "SPCX",
@@ -4482,13 +4491,13 @@
         "currency": "USD",
         "shares": 1,
         "buy_price": 138.94,
-        "close": 151.77,
-        "market_value_twd": 5021,
-        "pnl_twd": 424,
-        "profit_pct": 9.23,
+        "close": 150.35,
+        "market_value_twd": 4978,
+        "pnl_twd": 378,
+        "profit_pct": 8.21,
         "grade": "B",
-        "score": 56,
-        "change_pct": -1.45,
+        "score": 55,
+        "change_pct": -2.37,
         "ret_5d": 3.28,
         "ret_20d": 18.77,
         "ma5": 150.93,
@@ -4515,7 +4524,7 @@
           {
             "title": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、2330 台積電、6285 啟碁、00631L 元大台灣50正2、00406A 主動中信台灣收益(1221)｜豐雲學堂2026 年 12 月",
             "source": "永豐金證券",
-            "published": "2026-12-21 07:00",
+            "published": "2026-12-23 02:10",
             "link": "https://news.google.com/rss/articles/CBMi4wRBVV95cUxOQjZoV2JGY0dldFFmS1lYaWZscFkySDlsczU1RVptaS1UVDlaejlCZVdleWR0eWVQc0JGVW93QWR6NGJFVHp5R2JaUkUzMkxucVJQWkVSUjY0RS0zYVVnVEtGcUJXUFItc1JfYkpUS214TXdZSXUxQ3hUNTJicEI2ekVRdjNPZVQ3ZFlHRWtDSDNzR012cTI0SmgyQnNQNmsxa0pOeHZBZGlXaDRhWEFDcWpkeDNDbE0zazZENHFLMUFpMEFaLTRoZU5rMk9Fa0dzbDVHQWJaeHoxbUNpRUd5ajF5am1NMkRuQUVDNTMxMmxESTlPdG9hYzcteFFlaFlpUy05VEQ3TUxONy1jVkNKcUhPZkJyUWFsbXdQWVpJeDdmeFFiZ2dKYlZwcEJhYV84U29CQUZ0ajNPWU5iS01zNGU3Wjdta2txSXZmSi03Z25sbHlaTHl6Y1VlSjNUSG9ITHl5eGJyWExfVUxBMjllZW5SQk9WM2JvVmtTaGVCNE1hVi1meGJwTXVJb0VUVG9WTVZfaVgwNEphZm01N3UwVkQwbGUtZm9oRTRmR3VXb09KNmp2WGJXSEdJc180SlVBSFJhcHRCV0ZzWFhDZERlX2lWUG1HTW9lQUpEUkYwbHdiZE5CekZ6cnpIU3ZUMm5TQzAzZEl0SVVxMmhveHZXZ3hGUkFJNHVvZXh0TGtuQmdTUFEyalQ2MkVXbEhYUEVWS29Yc0tSX2tNcVdrd2VIVGVudEVEWi10UFE5YnNlcEhpU1F6cFBYVHlqTm5nLXlKeDZ2aGJOUXRjRnJ2RS1uT0dndw?oc=5"
           },
           {
@@ -4533,10 +4542,10 @@
         ],
         "00646": [
           {
-            "title": "元大S&P500(00646) 成分股、配息、折溢價｜台股 ETF",
+            "title": "元大S&P500(00646)配息、現金股利發放日總覽",
             "source": "口袋證券",
             "published": "2026-12-18 08:00",
-            "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBnblZYY3RBMW13TnlQMW5Xdm9ldEhPTmZXbWVBbXEtOVhSd3Z1RzF3ZFpjLUM2X0dZNmEtWVhBd3JZNjlFTmY5Wk8xLTdtQWFWSzVhTVhIMTdPSWJqdEZORg?oc=5"
+            "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5yQU1tQjNjaGlQdEZwYVEweTNxd0xqMTlLMlRUc3hRcjJjR2hpQ0xOMXEwOE5HM0R1X0RUalhyRTlqMGN6YmdZcmdmSlpaU1FZeEc0bWdtanNlMkx0?oc=5"
           },
           {
             "title": "元大S&P500(00646)持股明細總覽",
@@ -4553,16 +4562,16 @@
         ],
         "00662": [
           {
-            "title": "富邦NASDAQ(00662)成分股、持股明細總覽",
+            "title": "富邦NASDAQ(00662)ETF股票型基金的基本資料",
             "source": "口袋證券",
             "published": "2026-12-18 08:00",
-            "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE41NlB1b0xpMU9jem5YVnBjeVBnMW9lZVN0d3psQlVUZXJvUjMzY0JpVFJZTmpheWZOVGJqTmlXcEVzSnh6XzBLQ0JWcw?oc=5"
+            "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5WZXFSYXQzTjRzZVBDSVhPdWpRdWRNU3pMb0lVX1VJeVZBQ0dnSTFMMGpSUExIX0dvUUFtTWxTNm5mdUhrQm15dHpZQjNYSUdTOUNz?oc=5"
           },
           {
-            "title": "富邦NASDAQ(00662)持股明細總覽",
-            "source": "口袋證券",
+            "title": "(00662.TW)富邦NASDAQ",
+            "source": "MoneyDJ",
             "published": "2026-12-18 08:00",
-            "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9WMlZ1c2xaZHdKYVppZ1NQaEtPbHd6MEhUU2hORDVDQllHYWhueW9EUlpMdFdvSjhFem45cXFoTE1vUGtScGZVNHh2YXFCeHdUNEFmRVN3dHY5TGs?oc=5"
+            "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1McEllOVcyZkY0Qlg3V1lqdHMxcDB1cHJxZDN6QVdRcTI2OVJYYjQwYjhzOVpJZ1V4RUREWU5zQkNhdnUzWGp0Z0RxQXBmTXd0ckhRSHBtaEFfcG85ZWluOFNXWjAxa2VqVldQSldpYk5mUElDRlE?oc=5"
           },
           {
             "title": "00662 富邦NASDAQ - Anthropic今天正式加入納斯達克100指數 - 股市爆料同學會",
@@ -4575,7 +4584,7 @@
           {
             "title": "元大台灣高息低波 - 持股 - ETF",
             "source": "MoneyDJ理財網",
-            "published": "2026-12-21 08:46",
+            "published": "2026-12-22 05:10",
             "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE54U2VJQ08wTTBrWHFxS1I4by1OSXkwdGxZY01YLWhpcDhvV3c1d3pyOHlscFJBNlZPbkxMbjVVMDEtUVFzMlR1VlhCVVNoZEk3NEg2amwyZWVaUGN1YThnMGZHUnM1YVZULTBUOUhtaDItRFYzRnc?oc=5"
           },
           {
@@ -4585,10 +4594,10 @@
             "link": "https://news.google.com/rss/articles/CBMi5AJBVV95cUxNY3ZZSXVWc0VncUd3NkU5RVB6dG95UVVXODJndUh6V1VNcTFYNXpiMzZicGt4aF9tYlBzR0xrdnhyeDNOOTBiQzE1ZmQxbEN6OGd0V2JoTzd3Z3Nfc0N6S1JpbVBJOXZiUTltbnduemE0R082cnNUU080cFExOWlHRlI1TVdhX0Z2eXN5YjI3SGQtVF8zM2NYSUFCNXVhaTVxMmppTDRtWUNtcVJnREZvdzhRMnRxZ3N5N2dYQWx3ZTVmVE5BWGJPbWp5akU3aHlFUnVrQWl0N21sWUVObkFoUGZSWUxpZmZGWkRrNnZrX09xaEk5X3hEazVXQnNvLThzWEhsZ2R3bHRjOElkT1pLS3R6cll6bDJuRHJSUGFqcGdfOVY1Wk9MbVVUQlBYSjA1cVFPOVZXUVNRUWlfV1NMTS1BSHE3WmxtZlRKQm5ZMFF5WE0tMmpxMGNJNHU2TUdRem94ag?oc=5"
           },
           {
-            "title": "00713換股揭曉 AI與航運股成新亮點",
-            "source": "自由財經",
-            "published": "2026-12-16 09:22",
-            "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5mUHBtNDhPWWhwVE9PSWJmWmNUSzhhTU1UTHdVMUhPcTI5NVlMdTFWLWZWVktQdWdFbXJJNHJYYWVZNElCYWNFMG5ZN2N6WE9TMUl4UXczWFBLRDJ6M0Nn0gFkQVVfeXFMTkp6Q0FraXB0bGZTTEtnWEF4WDhnYjVEWjJDVkVKeXhjRzRKekNwRlcxSjRsaGxIYTV1WXZqcWhoMVNYSkw1bFFSWXg4MHpfNmtJVjhxdW83UTIyZXI4dHZTT291eA?oc=5"
+            "title": "元大台灣高息低波 - 績效 - ETF",
+            "source": "MoneyDJ",
+            "published": "2026-12-21 06:18",
+            "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9XRmpmY1lQa3VVUHRBOWVORV9JODJXWnVjQ09YeVJJVG9iQjFZREZFN2ZaWWRpQlp5SE1McWFBQnY4QkhaTWczbzB3bGZCbzlNVExTQ2JEaDV6dw?oc=5"
           }
         ],
         "00919": [
@@ -4613,16 +4622,16 @@
         ],
         "KLAC": [
           {
+            "title": "KLA Corporation (KLAC) Fell Despite Reporting Strong Results",
+            "source": "Yahoo Finance",
+            "published": "2026-12-22 17:11",
+            "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQejZ4czRCVGkwazlFM016ZlhwTDN2cGdJZzl4cW90Zl9uMWpRaWFtaWVSUUtUR3N0T3h6dkZkZjhOY0pXaFpkN2VmTGYxMktNc3VhdFRDTy1qV280SXFOY3RHU05CZHduVUU0ZFA4aFpmbGtTbnYwVS1iUTE2Q1hzRTdGem9mNWJQVUtTeGtLWEVILWZJbXhtOXRUNndDeW8?oc=5"
+          },
+          {
             "title": "KLA Corporation retreats 5% as semiconductor equipment stocks move lower (KLAC)",
             "source": "Seeking Alpha",
             "published": "2026-12-21 18:26",
             "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPaDNWdVpuMTI4RzMxMjJISlktQVhDdVVDRVNtYkEzQUJNVE9VT1llc3dNdmlVR1pISFZuTmtOQU52eTNLZmpHaF9CUTJzYlQ2T291ZDV0dEJrSGVDZVhIYVY5aWhHNUx3SGJHYklfc3ZBbjJEdkhuZkk1STZnZWFsQXA5bFNVWjY3TXN4eTg3YXgyLTQzZ1pRWGpaZzJxSnBJbVlaSURvd0VrcWdKcTZXV0lIRUYxMEN6?oc=5"
-          },
-          {
-            "title": "KLA (KLAC) Stock Looks Fully Priced As Its 268% Run Continues",
-            "source": "Yahoo Finance",
-            "published": "2026-12-15 08:08",
-            "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQdmZlZzhsNjBRN1BJay0xcDdlRlFNbEhNWlEwMzJaQkp5a3Fsc1JGUWlJaHB2c2RjV0FFS0pUSDVNeHZGX2k5bVE4dVVWYnBoMjE3LW5kREdWbXhFVHlGWHNPcVA0RDloaUNtLVR3ZVp6Yy1UQkdndTAwMU1hN2liazhPb2ZQTk5ELXFnQWh3SWNBRkhnNnc?oc=5"
           },
           {
             "title": "KLA (NASDAQ:KLAC) Delivers Dividend Quality Backed by Strong Health and Profitability",
@@ -4633,22 +4642,22 @@
         ],
         "SPCX": [
           {
-            "title": "SpaceX: Stay Away From This Stock (NASDAQ:SPCX)",
-            "source": "Seeking Alpha",
-            "published": "2026-12-21 22:15",
-            "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBYVS13NE9jZXpkMzlRYWRDSTgxUHRNVXJXVjlTb21NX0ZsQ0VTcG5UVE1pZHRvNGF5YmUyNFJWbHhaNmQ1WFp0SjJ0TVhla3JtbFp5dkxaejFIdjlIUkQzY2VnVVFWekxYbEotNGFXdlNReVZtT1BhSE9KTVh6Zw?oc=5"
-          },
-          {
-            "title": "Musk, SpaceX begin distributing shares to millions of children in US",
-            "source": "Reuters",
-            "published": "2026-12-22 03:34",
-            "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOLW9sMUdXXzYwWm5ORFNJcUFUa0VpXzU1amNjUjM3OE9mM0s3VUR4VFRSVlFfR2RWYjhONEVCVnJGRVRjSl9CaXpzX1NibVgtT0ZDV3U1UU1udHZmYzZmRGRSY3pyRzlLWTI1bDJLRXBvOUMyek5UZ1owUXl5WDFGakphbGVfTGt0UUpVVFJVV0tiRjd4cEpnV1h3SHhWWldwTFo1VnZFbVR1LWpuZGJ2Mw?oc=5"
+            "title": "SpaceX shares hit Trump Accounts on Monday, earlier than expected",
+            "source": "CNBC",
+            "published": "2026-12-21 16:34",
+            "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1WNmR6TmlXNDQ4d2lNVEYxazd6bnBOb0c1Y2hRempPWlVaejRmRTZNWjZPZndxSnRmTXdQcFl4cEVDeGtWTlRTcHA4Zlk0emt4ZlpiVWZhd0pmZlRPd2pWNnBGa1pfeGc5TkHSAW9BVV95cUxNbmZxM2pmV1RZVGtuc0YwWmwzT0djRllKTmpmbXVTMWl2eXFTUHJBTk53bUVxalRJUy1NMkIyTjJZRnRCTUV1dUxKVW9Yb1JoR2JPdW1XNHFKTktkQVUwZ0prUWY0dEZ2V0ViajVUWUk?oc=5"
           },
           {
             "title": "‘Own SpaceX’: Jim Cramer Says SPCX Stock Is His Top 10-Year Pick, Calls It an ‘Amazing Company’ and CEO Elon Musk a ‘Visionary’",
             "source": "Yahoo Finance",
             "published": "2026-12-19 01:30",
             "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPalZPenhfZ2NUcTRJMEZEU3c1Q3NqU0dmWlpudWoxWUZaRjdTNm1BMXFXWjBOclRjYUtjSmtSaEo5bVBzREgyb0FBZmhGSDdidzREMDZZalkxU0JQS1hzTXEzOHR4bjdTR3ktRDZFeGNSb2xCVmV3eWtOMDlEUFljVGtZZUtIRFQ5UGx0UUZqRk9lQzdUX0E?oc=5"
+          },
+          {
+            "title": "SpaceX: Stay Away From This Stock (NASDAQ:SPCX)",
+            "source": "Seeking Alpha",
+            "published": "2026-12-21 22:15",
+            "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBYVS13NE9jZXpkMzlRYWRDSTgxUHRNVXJXVjlTb21NX0ZsQ0VTcG5UVE1pZHRvNGF5YmUyNFJWbHhaNmQ1WFp0SjJ0TVhla3JtbFp5dkxaejFIdjlIUkQzY2VnVVFWekxYbEotNGFXdlNReVZtT1BhSE9KTVh6Zw?oc=5"
           }
         ]
       },
@@ -4660,10 +4669,10 @@
           "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE41UEVfMnRwS2VKNHVhX3owY3ZLX0FZcmFndXJnREh3TDk2RzNwS0VXcDNrWktidGxWVWhPbzZQdmZsb2liMGhoSEpHdk1WdlRNVWhXQjNvcTRUQjJTSFl6SlVvdHFZekdhNWNtT2VsbDhJSWl4NmpuVjZIVQ?oc=5"
         },
         {
-          "title": "聯準會鷹派立場已見頂 大摩：第二次抄底機會來了",
-          "source": "Yahoo股市",
-          "published": "2026-12-15 09:52",
-          "link": "https://news.google.com/rss/articles/CBMi2gJBVV95cUxQNWRtamF4TlhGZ1BxZm5kTmMtdFRZX2xHdm9UOFI1MVA3dHZjSmJ0bVlsR3FkOU1HQzJkTm1hajdzWVI0dmVmSW95TXp3ZWlYeHZ3UDZHd2JCaC0wQXFlMmVqWkstOTN5ZmJSOWtFNWVSUWw1eF9DdjBHdjdEVzE5MWZURHhUbU8td2hLdFNhTkwzUEstVEw4MDJiWEhWTTFpS1BKVWwtOWtnWVZqWU5ERlozOFBvZDQ2VG9vVkw2bkc5djBiR0JxQXROTGg2ZFdVRS1Pa0oxUXZsOXZJcjJnUVFIUDJtMTgwQmhXSmxXOVUybkdpU3VkZjVvWGhjd21qZG50TjJoQmdwd1R6b2FRUUJSRGRobW9MRGxxT3lHNDlKaThheGUwT2Z5aV90VGl3VjBTVjVBamhLU0VyVFczUXFmSVJaMkVqLUt1RUwzcVNkaEpha0pmTjNB?oc=5"
+          "title": "美股期 波動擴大",
+          "source": "經濟日報",
+          "published": "2026-12-16 16:24",
+          "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBQYW1fYWRJejZ3OXZfaDVOM0dEbXZaTnRCcTM1LUUtTERjSHRGM2oxV1hYb0N5dzYzQm91RlZmcmtyMVNnbGlDcG5zUllHYUtPRE5xRjZqRnFqQVHSAWBBVV95cUxPcUtlNmpaZWRIUU84SkNmM2RSY2RXWVN1LU50THdiMC1PVjlCTTVlTkdfbkJzREtsVWJKR1kwUzdfSjFxZEFNc1NUNkxlVTlHWDFjTUdIQXpFS1dZZHc3R2c?oc=5"
         },
         {
           "title": "市場仍估聯準會下月升息，美股照樣反彈收紅！費城半導體指數勁揚529.74點 | 中央社 | 財經",
@@ -4672,37 +4681,25 @@
           "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1KM0J1UHo3WWliM0NXTUpLQjZabDczUzZQN1d0b2stVE9FTlRab1BSYi1FcjZwZHlzZTVyemJESmdoeEpoYWVhZkhHbUV3dw?oc=5"
         },
         {
+          "title": "【12/16 美股盤後焦點】費半為什麼漲近 6%？美光與台積電 ADR 齊揚",
+          "source": "口袋證券",
+          "published": "2026-12-17 02:23",
+          "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9OaEdvc2V3MWpveXBFUkVoUU1jeUhpN0paamlmamdTNlotdHNOc0hsVWNpTXdhZ2lPeUJQUFZDeVJYQXMwY2lEbS1XMkhFREtoNmJRTmlySElTZm44ekRtampaUnlwdw?oc=5"
+        },
+        {
           "title": "大摩Wilson：美股修正告終！ 2027年底標普500上看8,700點 首選AI與半導體股",
           "source": "鉅亨網",
           "published": "2026-12-22 01:00",
           "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB5a0ZfVDc0OE9fc2J5QmdRUWVJeTh0TkN1ZVVSZ3Z6NDNXVlZqempuUVdVU2tYRXcxRHlaU21HdDN0TWxIUmxLOGRKTTRtR28?oc=5"
         },
         {
-          "title": "美股期 波動擴大",
-          "source": "經濟日報",
-          "published": "2026-12-16 16:24",
-          "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBQYW1fYWRJejZ3OXZfaDVOM0dEbXZaTnRCcTM1LUUtTERjSHRGM2oxV1hYb0N5dzYzQm91RlZmcmtyMVNnbGlDcG5zUllHYUtPRE5xRjZqRnFqQVHSAWBBVV95cUxPcUtlNmpaZWRIUU84SkNmM2RSY2RXWVN1LU50THdiMC1PVjlCTTVlTkdfbkJzREtsVWJKR1kwUzdfSjFxZEFNc1NUNkxlVTlHWDFjTUdIQXpFS1dZZHc3R2c?oc=5"
-        },
-        {
-          "title": "【12/16 美股盤後焦點】費半為什麼漲近 6%？美光與台積電 ADR 齊揚",
-          "source": "口袋證券",
-          "published": "2026-12-17 02:23",
-          "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9OaEdvc2V3MWpveXBFUkVoUU1jeUhpN0paamlmamdTNlotdHNOc0hsVWNpTXdhZ2lPeUJQUFZDeVJYQXMwY2lEbS1XMkhFREtoNmJRTmlySElTZm44ekRtampaUnlwdw?oc=5"
+          "title": "台股轉向基本面檢驗勿追高！法人點出布局雙主軸 農曆年前防震盪",
+          "source": "Yahoo股市",
+          "published": "2026-12-20 03:08",
+          "link": "https://news.google.com/rss/articles/CBMirgNBVV95cUxQOENWemxGTVZxU1NPRFoyM3dHQ2dORElYMEozbW96d3V5WWRzNU1uVXVQMkl2S2NseURwRlh6NGhROVNUR2pJcU5ZaDdqQ1NlYjFTcTFMTUNRa1dzbDFGT0hSd0FkbzBMWlhrV0pEZUtUOERERGVxUzFfQlZPM19MM0dJNnZwamdxRWhCZ1RWRjRxX0x6N0xKNDNaV2xLcmEtbmQxQzFzOFdNT29JTXFXb2hSalBZU3FzRHZIYWQxTjl6R2VZaTRiY2VsYjhlWi1UMHA4RWdPZ3I0QW15Rk5Ta2dGblYzdFBqVndvblBjS0J5Q25FVXRhOHBiUTlMS0Y2ZmlLaW1URnN0LVFUMWxXeTFOYXE3eHVQMUtja3dncUNPV2tTSzQya2p3R2hlQWY0SVJwNVdvOHJlWlZmYU1pbmxlcnBjQlFVQURuVUMxaWg4NjBGLThPUWtBTkxXNE44ZzNiQndVMDJ2aEs0VlBnTnVyWFU2cmZybWpTNjFuRkZXb2RZTElkcmRLb2pOX01ra2hKTlJ2a0ZCRWpWTnJVR0lXTmtnZmpydldXa2NR?oc=5"
         }
       ],
       "policy": [
-        {
-          "title": "美元指數連漲8週 即將收復川普關稅政策以來全部跌幅",
-          "source": "Yahoo股市",
-          "published": "2026-12-17 01:29",
-          "link": "https://news.google.com/rss/articles/CBMi8gJBVV95cUxQdjFZdjgzU0JNeEdXMjJKMTByMU9mdG1UbWdMZWVUVEd1eVdfbGNZSG9RVmRqb0pmNVZtdjNFcHVjb25TWDdSV3BldElPUm5KVlBja1pMcWdVcDE4MzFLVmlqblpKbkNCcEgzb1FJLXZMbldRNkVWZDNXeDVQRmFTa3BvZlA2UkRrQURmUUx5ei04bWFMdEdFbVdwVmdsd1RENS1NSlUtaEluQVRxMF85SEMwdDNwTlJraHBQdmJWcERWeDVTSWtUQWNjVzRPYTJBMnZhSUd2RzBCOUxHVmw0VWtXVWNmSkt4aGt0N09BVDktcE9TMkw0UTBZQTd6OXpSWGJJN1hybk5CQTNST0JtS2RUbkZ2NlN0eGVxVndiZTF2R3JmVi1sekZjb1laV1kzbTRPM0Fhbl9Sc0NObGlLcDJtRVllVGV4ak9ZSVY0UlBJT05WZmdoLXJPR2x0YUtjS2FLTmhYUEpkU3BFUEYxcnN3?oc=5"
-        },
-        {
-          "title": "G20 川習會談了什麼？2027 美中關稅、晶片管制與台灣供應鏈全解析｜股市話題｜豐雲學堂2026 年 12 月",
-          "source": "永豐金證券",
-          "published": "2026-12-16 00:40",
-          "link": "https://news.google.com/rss/articles/CBMi3ANBVV95cUxPVVljemt2Y3NBdFN6SnhTb1kxZG04UHo2Y1FWZ2JsNGtJcXBpWVNDQlVUY1piNXk0YUkyNF81MDdudzRQZm9nVmtnV21aQTgwS1dFVi1QNDdZTXVrX2NUQW9zel9GR1FYdExGdmUxdXFlUTZnX2plNXpGdm5LbVRDd21EZ3d6YnJlY01Sc2I0LUpzNHFrbmVGNVFlY3k1Vzlfb2N5aVh4N3NMVHNwUU5zY1BoM2dzczZZcURJUm1XenR4TjBROXNFd0NxZmdSRWVJNGNOY0tBc1Q3dkJ6d2RuYWRBSFJsM1U1YlppQjluejhjYUxfTHp1eGY2XzJjMVg3aHZmcXhObTZXSGR1bXF0Z1Q0S3l3N05MX19BbVRfT2lRVGI4RDVCYUZsUHlOYUw1d0szZi1JQjVpclpZcXppb2dQN0VBV09HUjhXMGNaa0VpTVJ6bE5xU2xKQ1lDRUVrQkNibG8tUHJfQkwyeDBTc2l1WUtOcmFET1pDc1pudUZ3WkRfejRlcVNsRkRud0FxcE1jYzJPRmd5WHVtQ3plQk5BTE1yQnNmUWdSVDZwY1RFYTFleVpWUUg3ZENUSWJoTldoZEREdmtiaVJDbjZCMUNFNUxGc3hhOUhhUw?oc=5"
-        },
         {
           "title": "2026全球財經情勢與兩岸經貿走向",
           "source": "海基會兩岸經貿網",
@@ -4710,16 +4707,28 @@
           "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5KVm5CMnVBYi1EcGd2UkhqeWt5Mnp6Sm96RUxaYV9ZcUZlSHhZVkVFcGpBRW9JYy1ITGx5YzZ2aXV4QnM2V1JJQ1ExbnNFejJxNklCeENIQQ?oc=5"
         },
         {
-          "title": "G20首日交鋒 川普宣揚關稅、讚台積",
-          "source": "UDN",
-          "published": "2026-12-15 16:00",
-          "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1QODJIWm9XVTdqeDFSQkdUZFZNRWttUlJ3NU1pWGpBUV8wRTUySHcyVjFDRWJPRmNucEVOTTMtNmRhQnU0NjdfLWZHWWZsUHVE0gFWQVVfeXFMUDFnWHNkZnNqazBpRnF2ZU5aQ0pzdXFWTlFlYXI5dnExdzRlWWVJVmRJMWtzZUoxd0UwMm0wZUNpQkhhNXBCZ3E4M0ZmQ3R0UkIxYktWOUE?oc=5"
+          "title": "民主黨重掌美國兩院端出「100小時議程」：對通膨、利率、油價與AI股有什麼影響？｜美股觀察｜豐雲學堂2026 年 12 月",
+          "source": "永豐金證券",
+          "published": "2026-12-21 09:02",
+          "link": "https://news.google.com/rss/articles/CBMimARBVV95cUxPSFBQeWhBZF95U2xLTThtOXNaNkpjYTBsb1FyUTJURkFLb2ktS0VHMmlrOUhxUnppQ09Nb2swWlhGREFEclhhbnk3RnhIZGxwZy1WYm9STFFNU05TOVltTWRTMHBDLVN2VE1IQndmSGg4TlVuektKcFBJR1NuYnY1M3BaZnVCRmJBcDFvMmU4RUJJYkU2bzM5akplWHlBUzRpOTZDY2RBWXVSZDNsMzY0RlY0clJPWnRBVDVXUE9OYTJENmdzYVBSWDAzSUdFeHhvSXpPSUFySVlMN2lJZVlNOExRMzZ1WGY1cUlUWmgtLTZHN0pYVEFjMDVaVy1rbTlJcC1HOTBHMTRYRHFPYURLUUpyS2tBVEdlZE9oSlhPOWVCQ2tjbE83US1USi1OVEFFaXp3MEU0eVdBVnV1NGRXZXQ3OUl4WC1fN2tRdWxna09CYlZzLUdBQXJqYXgtM09HbnBkRUVFNTRKT3h3MFo4MmlHUWdJN3JzZnp2NUpaVmNfbTBYaWYzY3RSVjhESFRsV3cwMVA0QU1teWlYc0VrQmUwWHhPQ0RhNm5PUmhrRHZ5bkZ0RFhWSUxVQk5WaXdYU2hRVmRhS09UcVBxWUQ2QVNaRThUTHd0Nzc4YUdQbWVhLVlPcHp1N29qOG1XWnZzM2h0WS1VMExCallGUHN5ekVVb2NKQ0tBRWVhSFF6WkhsSmZ3UklfbA?oc=5"
+        },
+        {
+          "title": "川普政府同意擴大關稅退款！小型進口商終於入列 可望追回最高300億美元",
+          "source": "Yahoo股市",
+          "published": "2026-12-19 00:49",
+          "link": "https://news.google.com/rss/articles/CBMiygNBVV95cUxQSVNydnBkTkN3T1hqV0pUZG5aYVVmUTE3UmlaMVJYbndLeWhWbzR4bzNXcUVHV0FYbmROVlZnYXI2aEpENGs2TkRVX3R2YkpaSGk5WE9jTUl2Qm9tMmRzSGJXSFBRRmRCSWQ4R05pZWpZMGFLT1lxTTJtVy0wMTVXYzFnUFpzMGJMLUg2TnJrckFBemJqSG9ueXREOTdXMmNEeG4yX29qNGpGaWMtaUFGYVlQZkgyVVFGLS10YjNVYXRMOVpKTTFkOWtLODBvM3ZsWjdvME9zbmd5X0p1TU5pOFVpeHJWTktBa1dWMXVkWnpjSE51RkJLZ2d1TS1GelVoSHo1aldidW5PSGpIQ2x3bjBrZ0VLRHdud2FrbGRNMjhBYVBCVW5ValBWalV0b0xseHNIbFl0eU9IdWN1WHdSeVVPTTBwTk8yNWlLUXFlRW1LQnpOZHgtYkZ2aGhMd25HNTdTYlBpeFdWQnpiVDEyYm5JcjFPc3ZRZkJLMm5PcHpnc2dVOElXdUJKRzRSc2I0Wm5yeUp3V1haMFdEN1ZEWWU1eHYyRFFzYWdzMnFHNXVOTXV0dUZQc2NyVUl3MnhZT3huc29kZnpGUQ?oc=5"
+        },
+        {
+          "title": "2027通膨無處可避！小摩示警：企業漲價＋川普新關稅雙重夾擊 Fed進退兩難",
+          "source": "AASTOCKS.com",
+          "published": "2026-12-21 06:20",
+          "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNV18xTEx2VWM3WUhyQmFwWHh5Tk5GSTg3OUJLVVhZWXAwZGUxUTFtalhDMk5Nd0NZRnlkWV9BMkREd1U5aklPVjZjLWFRTnl3ODdNQzdENjNFMXJCb0VGV25Ibmt3NzNmb0lyckdHbWp2cFpXT0Ftd2E4YlZTZ3JhMG00elJHcjB4?oc=5"
         }
       ]
     },
     "capitol_trades": {
       "source_url": "https://www.capitoltrades.com/",
-      "fetched_at": "2026-12-22T04:03:21.183360",
+      "fetched_at": "2026-12-23T03:29:36.079835",
       "holding_matches": [],
       "trades": [
         {
@@ -5274,9 +5283,9 @@
         }
       ],
       "summary": {
-        "total": 30,
+        "total": 31,
         "holding_matches": 0,
-        "buys": 19,
+        "buys": 20,
         "sells": 11,
         "top_tickers": [
           "AAPL",
@@ -5289,5 +5298,5 @@
       }
     }
   },
-  "ai_report": "### 【今日判斷】\n🟡 **中性震盪**\n目前總資產約 **NT$2,182,648**（持股市值 NT$2,097,532 ＋ 備用現金 NT$85,116，總報酬率 -11.14%）。請客觀追蹤各標的 KD 交叉轉折與均線結構，避免情緒化追高殺低。\n\n### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】\n> **特別註明**：本區資料即時追蹤自 **Capitol Trades**（ https://www.capitoltrades.com/ ），涵蓋美國國會議員與政商巨頭依 STOCK Act 揭露之最新買賣動向，對產業政策與大型科技巨頭資金風向具高度參考價值。\n- **NFLX（Netflix Inc）**：David Kustoff（共和黨・眾議院）**賣出 $175K** @ $60.93（交易日 2026-11-27，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805155\n- **HD（The Home Depot Inc）**：David Kustoff（共和黨・眾議院）**賣出 $75K** @ $362.15（交易日 2026-11-27，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805154\n- **AMD（Advanced Micro Devices Inc）**：Daniel Newhouse（共和黨・眾議院）**買進 $8K** @ $420.28（交易日 2026-12-11，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805129\n- **AAPL（Apple Inc）**：Daniel Newhouse（共和黨・眾議院）**賣出 $8K** @ $338.65（交易日 2026-12-11，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805133\n- **AVGO（Broadcom Inc）**：Daniel Newhouse（共和黨・眾議院）**買進 $8K** @ $350.8（交易日 2026-12-11，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805138\n- **NVDA（NVIDIA Corporation）**：Daniel Newhouse（共和黨・眾議院）**買進 $8K** @ $127.53（交易日 2026-12-11，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805149\n- **IEP（Icahn Enterprises LP）**：Nicole Malliotakis（共和黨・眾議院）**賣出 $32K**（交易日 2026-12-09，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805156\n- **ACN（Accenture PLC）**：Daniel Newhouse（共和黨・眾議院）**賣出 $8K** @ $238.93（交易日 2026-12-11，揭露日 2026-12-21） https://www.capitoltrades.com/trades/20003805127\n\n### 【KD 黃金交叉／死亡交叉與技術關係分析】\n- **全組合 KD 總覽**：黃金交叉：無 ｜ 死亡交叉：無 ｜ K>D 偏多 7 檔 / K<D 偏空 0 檔 ｜ 高檔超買(K>80)：SPCX\n- **0050 元大台灣50**：K = **63.9** / D = **42.4**（K−D = +21.5）｜**K > D 偏多**｜偏強區間 (50-80)\n- **00646 元大S&P500**：K = **61.7** / D = **41.1**（K−D = +20.6）｜**K > D 偏多**｜偏強區間 (50-80)\n- **00662 富邦NASDAQ**：K = **73.1** / D = **53.0**（K−D = +20.1）｜**K > D 偏多**｜偏強區間 (50-80)\n- **00713 元大台灣高息低波**：K = **42.5** / D = **41.2**（K−D = +1.3）｜**K > D 偏多**｜偏弱整理 (20-50)\n- **00919 群益台灣精選高息**：K = **44.7** / D = **30.1**（K−D = +14.6）｜**K > D 偏多**｜偏弱整理 (20-50)\n- **KLAC KLA Corporation**：K = **67.0** / D = **53.7**（K−D = +13.3）｜**K > D 偏多**｜偏強區間 (50-80)\n- **SPCX SpaceX**：K = **86.9** / D = **86.8**（K−D = +0.1）｜**K > D 偏多**｜高檔超買 (>80)\n\n### 【市場摘要】\n- **台股加權指數 (^TWII)**：39,147.68 （-0.94%）\n- **標普 500 (^GSPC)**：7,349.16 （+0.66%）\n- **那斯達克 (^IXIC)**：25,017.28 （+0.52%）\n- **費城半導體 (^SOX)**：10,125.62 （-0.67%）\n- **VIX 恐慌指數 (^VIX)**：17.00 （-2.24%）\n- **美元／台幣匯率 (TWD=X)**：33.08 （-0.07%）\n\n### 【持股技術診斷與建議】\n- **0050 元大台灣50（評等 B）**：現價 NT$93.15（成本 NT$102.87，報酬 -9.45%）｜站上月線偏多｜KD(63.9/42.4，K > D 偏多) RSI 50.3 5日 +7.01% → K(63.9)>D(42.4)，偏強區間 (50-80)\n- **00646 元大S&P500（評等 A）**：現價 NT$76.2（成本 NT$60.51，報酬 +25.93%）｜站上月線偏多｜KD(61.7/41.1，K > D 偏多) RSI 53.9 5日 +3.11% → K(61.7)>D(41.1)，偏強區間 (50-80)\n- **00662 富邦NASDAQ（評等 C）**：現價 NT$23.69（成本 NT$101.66，報酬 -76.7%）｜站上月線偏多｜KD(73.1/53.0，K > D 偏多) RSI 17.2 5日 +6.14% → K(73.1)>D(53.0)，偏強區間 (50-80)；RSI(14)=17.2 超賣\n- **00713 元大台灣高息低波（評等 B）**：現價 NT$58.4（成本 NT$52.92，報酬 +10.36%）｜空頭排列｜KD(42.5/41.2，K > D 偏多) RSI 39.1 5日 -1.43% → K(42.5)>D(41.2)，偏弱整理 (20-50)；均線空頭排列，靜待築底\n- **00919 群益台灣精選高息（評等 B）**：現價 NT$26.29（成本 NT$23.76，報酬 +10.65%）｜月線下整理｜KD(44.7/30.1，K > D 偏多) RSI 39.0 5日 -0.79% → K(44.7)>D(30.1)，偏弱整理 (20-50)\n- **KLAC KLA Corporation（評等 C）**：現價 $147.04（成本 $181.33，報酬 -18.91%）｜站上月線偏多｜KD(67.0/53.7，K > D 偏多) RSI 50.7 5日 +8.68% → K(67.0)>D(53.7)，偏強區間 (50-80)\n- **SPCX SpaceX（評等 B）**：現價 $151.77（成本 $138.94，報酬 +9.23%）｜站上月線偏多｜KD(86.9/86.8，K > D 偏多) RSI 60.0 5日 +3.28% → K=86.9 進入高檔超買區，提防高檔背離與短線震盪\n\n### 【本週焦點新聞】\n- 郭恭克：耐心等待「賤取如珠玉」（財訊） https://news.google.com/rss/articles/CBMie0FVX3lxTE41UEVfMnRwS2VKNHVhX3owY3ZLX0FZcmFndXJnREh3TDk2RzNwS0VXcDNrWktidGxWVWhPbzZQdmZsb2liMGhoSEpHdk1WdlRNVWhXQjNvcTRUQjJTSFl6SlVvdHFZekdhNWNtT2VsbDhJSWl4NmpuVjZIVQ?oc=5\n- 聯準會鷹派立場已見頂 大摩：第二次抄底機會來了（Yahoo股市） https://news.google.com/rss/articles/CBMi2gJBVV95cUxQNWRtamF4TlhGZ1BxZm5kTmMtdFRZX2xHdm9UOFI1MVA3dHZjSmJ0bVlsR3FkOU1HQzJkTm1hajdzWVI0dmVmSW95TXp3ZWlYeHZ3UDZHd2JCaC0wQXFlMmVqWkstOTN5ZmJSOWtFNWVSUWw1eF9DdjBHdjdEVzE5MWZURHhUbU8td2hLdFNhTkwzUEstVEw4MDJiWEhWTTFpS1BKVWwtOWtnWVZqWU5ERlozOFBvZDQ2VG9vVkw2bkc5djBiR0JxQXROTGg2ZFdVRS1Pa0oxUXZsOXZJcjJnUVFIUDJtMTgwQmhXSmxXOVUybkdpU3VkZjVvWGhjd21qZG50TjJoQmdwd1R6b2FRUUJSRGRobW9MRGxxT3lHNDlKaThheGUwT2Z5aV90VGl3VjBTVjVBamhLU0VyVFczUXFmSVJaMkVqLUt1RUwzcVNkaEpha0pmTjNB?oc=5\n- 市場仍估聯準會下月升息，美股照樣反彈收紅！費城半導體指數勁揚529.74點 | 中央社 | 財經（風傳媒） https://news.google.com/rss/articles/CBMiTkFVX3lxTE1KM0J1UHo3WWliM0NXTUpLQjZabDczUzZQN1d0b2stVE9FTlRab1BSYi1FcjZwZHlzZTVyemJESmdoeEpoYWVhZkhHbUV3dw?oc=5\n- 大摩Wilson：美股修正告終！ 2027年底標普500上看8,700點 首選AI與半導體股（鉅亨網） https://news.google.com/rss/articles/CBMiT0FVX3lxTFB5a0ZfVDc0OE9fc2J5QmdRUWVJeTh0TkN1ZVVSZ3Z6NDNXVlZqempuUVdVU2tYRXcxRHlaU21HdDN0TWxIUmxLOGRKTTRtR28?oc=5\n"
+  "ai_report": "敬致 林義凱閣下：\n\n我是您的專屬私人財富投資分析師。以下為您整理今日（2026年12月23日）最新的全球市場數據、持股技術指標、美國政商巨頭交易揭露（Capitol Trades）及重點財經新聞。我們始終堅持「重視下檔風險、絕不追高、不憑情緒交易」的資產防禦原則，為您的資產守護第一線。\n\n---\n\n### 【今日判斷】\n**今日市場燈號：🟠 謹慎**\n\n**核心總結與紀律提醒：**\n今日全球半導體與台股大盤出現劇烈修正，台股加權指數重挫 -5.22%，費城半導體指數大幅下挫 -4.57%，市場震盪顯著放大。目前您的整體投資組合累計報酬率為 -12.50%，主要受科技股與大盤 ETF 的短線回檔拉低。面對大盤劇烈波動，請恪守保守防禦紀律，保持現有 85,116 元台幣現金儲備，**切勿在市場恐慌時情緒性停損，亦不可盲目逢低追高**，靜待技術面築底與指標落底訊號。\n\n---\n\n### 【★ 政商巨頭交易動向（Capitol Trades · 特別重點情報）】\n\n**1. 持股關聯性檢視：**\n根據 Capitol Trades 最新揭露之 31 筆美國國會議員申報資料，**【⚠️ 與持股直接相關】** 區塊：今日**無**任何國會議員針對您目前持股（SPCX、KLAC 等）進行直接買賣交易（`holding_matches: 0`）。\n\n**2. 國會巨頭關鍵交易與產業風向解讀：**\n雖無直接持股交易，但幾筆大額及關鍵半導體/科技板塊的交易極具參考價值：\n*   **大額高檔套現風向：** 共和黨眾議員 David Kustoff 申報大額賣出，分別拋售 **Netflix (NFLX)** 達 $175K（交易價 $60.93）及 **Home Depot (HD)** 達 $75K（交易價 $362.15）。顯示政界資金在消費與娛樂板塊高檔有調節避險、鎖定利潤的傾向。\n*   **半導體與 AI 供應鏈換股操作：** 共和黨眾議員 Daniel Newhouse 進行了顯著的科技股組合重組。他**賣出**了 Apple (AAPL, $8K) 與 Accenture (ACN, $8K)，並**同步買進**多檔半導體及硬體巨頭，包括 **NVIDIA (NVDA, $8K)**、**AMD (AMD, $8K)**、**Broadcom (AVGO, $8K)** 與 **Applied Materials (AMAT, $8K)**。\n*   **政策風向觀察：** Daniel Newhouse 的操作透露出美國國會圈內部資金並未放棄半導體與 AI 硬體基礎建設，而是選擇從終端消費（如蘋果）轉向具備高技術壁壘的上游晶片與設備商（如輝達、超微、應用材料）。此趨勢對您長期佈局的半導體與科技 ETF 具備正面支撐效益。\n\n---\n\n### 【KD 黃金交叉／死亡交叉與技術關係分析】\n\n本報告依據 KD(9,3,3) 客觀數據進行技術判讀：\n\n1.  **交叉訊號監測：**\n    *   **黃金交叉：** 今日**無**任何持股出現黃金交叉。\n    *   **死亡交叉：** **00713（元大台灣高息低波）** 今日確認出現**死亡交叉**訊號。其 K 值跌至 34.7，下穿 D 值 39.0，K-D 差值為 -4.3。顯示高股息低波標的短線面臨修正壓力，動能轉弱。\n2.  **指標位階與強弱關係分析：**\n    *   **高檔超買區（K > 80）：** **SPCX（SpaceX）** 的 K 值為 86.9，D 值為 86.8（差值 +0.1），已進入 **高檔超買區間**。雖然 K>D 仍維持偏多，但高檔開口收斂，必須提防短線指標高檔背離或隨時出現的獲利回吐震盪，絕不宜追高。\n    *   **偏強區間（50 < K < 80）：** 共有 5 檔持股位於此區間且維持 K > D 偏多格局：**00662**（K 79.9 / D 62.0）、**00646**（K 74.1 /"
 }
