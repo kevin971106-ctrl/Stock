@@ -1141,6 +1141,23 @@ def main():
 
     print(f"✅ report.json 已產生（ai_status={ai_status}, model={ai_model}）")
 
+    # 7. 依使用者勾選條件發送 LINE 個人專屬推播（僅發給 LINE_USER_ID 本人，無訊號不發送）
+    try:
+        import line_notifier as ln
+        sent_summary = (
+            f"{structured['sentiment']['emoji']} {structured['sentiment']['label']}\n"
+            f"總資產 NT${ps['total_assets_twd']:,}（報酬 {'+' if ps['total_return_pct'] >= 0 else ''}{ps['total_return_pct']:.2f}%）\n"
+            f"{structured['kd_overview']['summary_text']}"
+        )
+        ln.notify_if_triggered(
+            structured["holdings_analysis"],
+            source="daily",
+            capitol_matches=(structured.get("capitol_trades") or {}).get("holding_matches"),
+            summary_text=sent_summary,
+        )
+    except Exception as e:
+        print(f"⚠️ LINE 通知步驟發生例外（不影響晨報產生）：{e}")
+
 
 if __name__ == "__main__":
     main()

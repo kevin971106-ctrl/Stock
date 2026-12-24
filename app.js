@@ -41,8 +41,25 @@ const CATEGORY_COLORS = {
   '現金': '#A8A295',
 };
 
+const DEFAULT_ALERT_CONFIG = {
+  enabled: true,
+  kd_golden_cross: true,
+  kd_golden_max_k: 30,
+  kd_death_cross: true,
+  kd_death_min_k: 70,
+  kd_oversold: true,
+  kd_oversold_threshold: 20,
+  kd_overbought: true,
+  kd_overbought_threshold: 80,
+  target_price: true,
+  capitol_trades: true,
+  daily_summary: false,
+  monthly_limit: 170,
+};
+
 // Application State
 let holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
+let alertConfig = { ...DEFAULT_ALERT_CONFIG };
 let capital = 85116;
 let fxRate = 32.5;
 let autoRefresh = false;
@@ -169,6 +186,14 @@ function loadLocalState() {
     const sc = localStorage.getItem('sw_cash');
     if (sc !== null && !Number.isNaN(Number(sc))) capital = Number(sc);
   } catch (e) { console.error(e); }
+
+  try {
+    const sa = localStorage.getItem('sw_alerts');
+    if (sa) {
+      const parsed = JSON.parse(sa);
+      if (parsed && typeof parsed === 'object') alertConfig = { ...DEFAULT_ALERT_CONFIG, ...parsed };
+    }
+  } catch (e) { console.error(e); }
 }
 
 function saveHoldings() {
@@ -177,6 +202,10 @@ function saveHoldings() {
 
 function saveCash() {
   try { localStorage.setItem('sw_cash', String(capital)); } catch (e) { console.error(e); }
+}
+
+function saveAlertConfig() {
+  try { localStorage.setItem('sw_alerts', JSON.stringify(alertConfig)); } catch (e) { console.error(e); }
 }
 
 // ==================== Technical Calculations ====================
@@ -346,9 +375,11 @@ function renderHoldings(totalAssets = 1) {
         <tr>
           <td colspan="8" style="background:var(--bg-subtle);">
             <div style="display:flex;align-items:flex-end;gap:0.75rem;flex-wrap:wrap;padding:0.4rem 0.25rem;">
-              <div style="min-width:140px;font-weight:600;">${escapeHtml(h.id)} ${escapeHtml(h.name)}</div>
-              <div style="width:120px;"><label class="form-label">持股數</label><input type="number" id="editShares_${idx}" value="${h.shares}" step="any"></div>
-              <div style="width:130px;"><label class="form-label">成本均價</label><input type="number" id="editBuyPrice_${idx}" value="${h.buyPrice}" step="0.01"></div>
+              <div style="min-width:130px;font-weight:600;">${escapeHtml(h.id)} ${escapeHtml(h.name)}</div>
+              <div style="width:105px;"><label class="form-label">持股數</label><input type="number" id="editShares_${idx}" value="${h.shares}" step="any"></div>
+              <div style="width:115px;"><label class="form-label">成本均價</label><input type="number" id="editBuyPrice_${idx}" value="${h.buyPrice}" step="0.01"></div>
+              <div style="width:115px;"><label class="form-label">目標買價</label><input type="number" id="editTargetBuy_${idx}" value="${h.targetBuy ?? ''}" placeholder="選填" step="0.01"></div>
+              <div style="width:115px;"><label class="form-label">目標賣價</label><input type="number" id="editTargetSell_${idx}" value="${h.targetSell ?? ''}" placeholder="選填" step="0.01"></div>
               <div style="display:flex;gap:0.4rem;">
                 <button class="btn btn-gain btn-sm" type="button" onclick="saveHoldingEdit(${idx})">儲存</button>
                 <button class="btn btn-secondary btn-sm" type="button" onclick="cancelHoldingEdit()">取消</button>
@@ -363,6 +394,9 @@ function renderHoldings(totalAssets = 1) {
     const g = grades[h.id] || { grade: 'B', score: 50 };
     const tone = profitOrig >= 0 ? 'c-gain' : 'c-loss';
     const curPrefix = h.currency === 'USD' ? '$' : 'NT$';
+    const targetTags = [];
+    if (h.targetBuy) targetTags.push(`<span class="pill pill-gain mono" style="font-size:0.6rem;padding:0.04rem 0.34rem;">買≤${h.targetBuy}</span>`);
+    if (h.targetSell) targetTags.push(`<span class="pill pill-loss mono" style="font-size:0.6rem;padding:0.04rem 0.34rem;">賣≥${h.targetSell}</span>`);
 
     return `
       <tr>
@@ -372,7 +406,10 @@ function renderHoldings(totalAssets = 1) {
             <span style="font-weight:500;">${escapeHtml(h.name)}</span>
             <span class="pill ${h.currency === 'USD' ? 'pill-warn' : 'pill-accent'}" style="font-size:0.62rem;padding:0.06rem 0.36rem;">${h.currency}</span>
           </div>
-          <div class="c-muted" style="font-size:0.72rem;margin-top:0.15rem;">${escapeHtml(h.category)}</div>
+          <div class="c-muted" style="font-size:0.72rem;margin-top:0.15rem;display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+            <span>${escapeHtml(h.category)}</span>
+            ${targetTags.join('')}
+          </div>
         </td>
         <td>
           <span class="grade-chip grade-${g.grade}" title="綜合評分 ${g.score} 分">${g.grade}</span>
@@ -415,12 +452,16 @@ window.cancelHoldingEdit = function () {
 window.saveHoldingEdit = function (idx) {
   const shares = parseFloat($(`editShares_${idx}`).value);
   const buyPrice = parseFloat($(`editBuyPrice_${idx}`).value);
+  const tbRaw = $(`editTargetBuy_${idx}`).value.trim();
+  const tsRaw = $(`editTargetSell_${idx}`).value.trim();
   if (!shares || shares <= 0 || !buyPrice || buyPrice <= 0) {
     alert('請輸入有效的持股數與成本均價');
     return;
   }
   holdings[idx].shares = shares;
   holdings[idx].buyPrice = buyPrice;
+  holdings[idx].targetBuy = tbRaw ? parseFloat(tbRaw) : null;
+  holdings[idx].targetSell = tsRaw ? parseFloat(tsRaw) : null;
   editingIndex = null;
   saveHoldings();
   calculate();
@@ -1686,6 +1727,8 @@ function addHolding() {
   const buyPrice = parseFloat($('newBuyPrice').value);
   const currency = $('newCurrency').value;
   const category = $('newCategory').value;
+  const tbRaw = $('newTargetBuy').value.trim();
+  const tsRaw = $('newTargetSell').value.trim();
   if (!id || !name || !shares || !buyPrice) {
     alert('請填寫完整的股票代號、名稱、股數與成本均價');
     return;
@@ -1694,29 +1737,77 @@ function addHolding() {
     alert('這檔股票已在持股清單中，請直接使用編輯功能調整。');
     return;
   }
-  holdings.push({ id, name, shares, buyPrice, currentPrice: buyPrice, category, currency });
+  holdings.push({
+    id,
+    name,
+    shares,
+    buyPrice,
+    currentPrice: buyPrice,
+    category,
+    currency,
+    targetBuy: tbRaw ? parseFloat(tbRaw) : null,
+    targetSell: tsRaw ? parseFloat(tsRaw) : null,
+  });
   saveHoldings();
   $('editForm').classList.add('hidden');
-  ['newId', 'newName', 'newShares', 'newBuyPrice'].forEach((k) => { $(k).value = ''; });
+  ['newId', 'newName', 'newShares', 'newBuyPrice', 'newTargetBuy', 'newTargetSell'].forEach((k) => { $(k).value = ''; });
   populateSelectors();
   calculate();
   updatePrices();
 }
 
-// ==================== GitHub Sync ====================
+// ==================== LINE Alert Rules & GitHub Sync ====================
+
+function syncAlertControlsFromState() {
+  if (!$('alertEnabled')) return;
+  $('alertEnabled').checked = !!alertConfig.enabled;
+  $('alertKdGolden').checked = !!alertConfig.kd_golden_cross;
+  $('alertKdGoldenMaxK').value = alertConfig.kd_golden_max_k != null ? String(alertConfig.kd_golden_max_k) : '';
+  $('alertKdDeath').checked = !!alertConfig.kd_death_cross;
+  $('alertKdDeathMinK').value = alertConfig.kd_death_min_k != null ? String(alertConfig.kd_death_min_k) : '';
+  $('alertKdOversold').checked = !!alertConfig.kd_oversold;
+  $('alertKdOverbought').checked = !!alertConfig.kd_overbought;
+  $('alertTargetPrice').checked = !!alertConfig.target_price;
+  $('alertCapitolTrades').checked = !!alertConfig.capitol_trades;
+  $('alertDailySummary').checked = !!alertConfig.daily_summary;
+}
+
+function readAlertControlsToState() {
+  const gVal = $('alertKdGoldenMaxK').value;
+  const dVal = $('alertKdDeathMinK').value;
+  alertConfig = {
+    ...DEFAULT_ALERT_CONFIG,
+    enabled: $('alertEnabled').checked,
+    kd_golden_cross: $('alertKdGolden').checked,
+    kd_golden_max_k: gVal ? Number(gVal) : null,
+    kd_death_cross: $('alertKdDeath').checked,
+    kd_death_min_k: dVal ? Number(dVal) : null,
+    kd_oversold: $('alertKdOversold').checked,
+    kd_overbought: $('alertKdOverbought').checked,
+    target_price: $('alertTargetPrice').checked,
+    capitol_trades: $('alertCapitolTrades').checked,
+    daily_summary: $('alertDailySummary').checked,
+  };
+  saveAlertConfig();
+}
 
 function copyHoldingsForSync() {
+  readAlertControlsToState();
   const payload = {
-    holdings: holdings.map((h) => ({
-      id: h.id, name: h.name, shares: h.shares, buyPrice: h.buyPrice, currency: h.currency,
-    })),
+    holdings: holdings.map((h) => {
+      const row = { id: h.id, name: h.name, shares: h.shares, buyPrice: h.buyPrice, currency: h.currency };
+      if (h.targetBuy) row.targetBuy = h.targetBuy;
+      if (h.targetSell) row.targetSell = h.targetSell;
+      return row;
+    }),
     cash: capital,
+    alerts: alertConfig,
   };
   const text = JSON.stringify(payload);
   const statusEl = $('copySyncStatus');
   const ok = () => {
-    statusEl.textContent = '已複製 JSON 到剪貼簿！';
-    setTimeout(() => { statusEl.textContent = ''; }, 5000);
+    statusEl.textContent = '已複製持股與 LINE 通知規則 JSON！請貼至 GitHub Variables 的 HOLDINGS_JSON';
+    setTimeout(() => { statusEl.textContent = ''; }, 6000);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(ok).catch(() => prompt('請手動複製以下 JSON：', text));
@@ -1809,6 +1900,16 @@ function bindEvents() {
     if (!e.target.closest('.autocomplete-wrap')) $('suggestions').classList.remove('show');
   });
 
+  // LINE alert rule controls
+  [
+    'alertEnabled', 'alertKdGolden', 'alertKdGoldenMaxK',
+    'alertKdDeath', 'alertKdDeathMinK', 'alertKdOversold',
+    'alertKdOverbought', 'alertTargetPrice', 'alertCapitolTrades', 'alertDailySummary',
+  ].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener('change', readAlertControlsToState);
+  });
+
   // Sticky nav active state on scroll
   const sections = ['overview', 'briefing', 'technical', 'holdings', 'discipline'];
   window.addEventListener('scroll', () => {
@@ -1841,6 +1942,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initTheme();
   loadLocalState();
   bindEvents();
+  syncAlertControlsFromState();
   populateSelectors();
   calculate();
   loadReport();

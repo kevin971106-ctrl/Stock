@@ -30,7 +30,7 @@
         <a href="#briefing" class="nav-link" data-nav="briefing">AI 晨報</a>
         <a href="#technical" class="nav-link" data-nav="technical">KD 與 K 線</a>
         <a href="#holdings" class="nav-link" data-nav="holdings">持股明細</a>
-        <a href="#discipline" class="nav-link" data-nav="discipline">晨報同步</a>
+        <a href="#discipline" class="nav-link" data-nav="discipline">通知與同步</a>
       </nav>
 
       <div class="topbar-actions">
@@ -455,6 +455,14 @@
               <option value="債券避險">債券避險</option>
             </select>
           </div>
+          <div>
+            <label class="form-label" for="newTargetBuy">目標買價（選填）</label>
+            <input type="number" id="newTargetBuy" placeholder="跌至此價通知" step="0.01">
+          </div>
+          <div>
+            <label class="form-label" for="newTargetSell">目標賣價（選填）</label>
+            <input type="number" id="newTargetSell" placeholder="漲至此價通知" step="0.01">
+          </div>
         </div>
         <div style="display:flex;gap:0.5rem;">
           <button id="confirmAddBtn" class="btn btn-gain btn-sm" type="button">確認新增</button>
@@ -482,43 +490,134 @@
         </div>
       </div>
       <p class="card-subtitle" style="margin-top:0.55rem;">
-        評等公式：60% 報酬率 + 40% 近 5 日動能（S ≥ 80 / A ≥ 65 / B ≥ 45 / C &lt; 45），僅供量化參考，非投資建議。
+        評等公式：60% 報酬率 + 40% 近 5 日動能（S ≥ 80 / A ≥ 65 / B ≥ 45 / C &lt; 45），僅供量化參考，非投資建議。點「編輯」可為各檔設定目標買價／目標賣價。
       </p>
     </section>
 
-    <!-- ==================== SECTION 5: SYNC ==================== -->
+    <!-- ==================== SECTION 5: LINE ALERTS & SYNC ==================== -->
     <section id="discipline" class="section-block">
       <div class="section-header">
         <div>
-          <div class="section-kicker">Sync &amp; Automation</div>
-          <h2 class="section-title">晨報持股同步設定</h2>
+          <div class="section-kicker">LINE Alerts &amp; Sync</div>
+          <h2 class="section-title">LINE 個人推播條件與同步設定</h2>
         </div>
       </div>
 
-      <!-- GitHub Sync -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">同步持股給每日晨報</h3>
-            <p class="card-subtitle">讓 GitHub Actions 每日晨報與你瀏覽器的最新持股完全一致</p>
+      <div class="two-col-grid">
+        <!-- LINE Alert Rules Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">LINE 買賣點推播條件（可自由挑選）</h3>
+              <p class="card-subtitle">盤中 09:00–13:30 每 30 分鐘檢查 ＋ 07:30 晨報整合，同日同訊號不重複洗版</p>
+            </div>
+            <span class="pill pill-gain">僅限本人接收</span>
+          </div>
+
+          <div class="alert-rule-list">
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertEnabled" checked>
+                <span>啟用 LINE 個人推播總開關</span>
+              </label>
+              <span class="c-muted mono" style="font-size:0.72rem;">上限 170 則/月</span>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertKdGolden" checked>
+                <span>🟢 KD 黃金交叉（買點訊號）</span>
+              </label>
+              <select id="alertKdGoldenMaxK" class="alert-inline-select">
+                <option value="30">僅低檔 K ≤ 30</option>
+                <option value="">不限位階</option>
+              </select>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertKdDeath" checked>
+                <span>🔴 KD 死亡交叉（賣點警戒）</span>
+              </label>
+              <select id="alertKdDeathMinK" class="alert-inline-select">
+                <option value="70">僅高檔 K ≥ 70</option>
+                <option value="">不限位階</option>
+              </select>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertKdOversold" checked>
+                <span>🟢 KD 低檔超賣（K &lt; 20）</span>
+              </label>
+              <span class="c-muted" style="font-size:0.74rem;">低檔留意止跌</span>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertKdOverbought" checked>
+                <span>🔴 KD 高檔超買（K &gt; 80）</span>
+              </label>
+              <span class="c-muted" style="font-size:0.74rem;">高檔提防拉回</span>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertTargetPrice" checked>
+                <span>🎯 個股目標買價／賣價觸及</span>
+              </label>
+              <span class="c-muted" style="font-size:0.74rem;">於持股明細編輯</span>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertCapitolTrades" checked>
+                <span>★ Capitol Trades 持股巨頭異動</span>
+              </label>
+              <span class="c-muted" style="font-size:0.74rem;">國會／政商揭露</span>
+            </div>
+
+            <div class="alert-rule-row">
+              <label class="alert-rule-check">
+                <input type="checkbox" id="alertDailySummary">
+                <span>📌 每日 07:30 無訊號時也推送晨報摘要</span>
+              </label>
+              <span class="c-muted" style="font-size:0.74rem;">關閉更省額度</span>
+            </div>
+          </div>
+
+          <div class="privacy-callout">
+            🔒 <strong>隱私隔離保障</strong>：程式僅呼叫 LINE <code>Push API</code> 點對點發送至你個人的 <code>LINE_USER_ID</code>，絕不群發廣播。可安心共用名片官方帳號，家人完全不會收到任何股票通知。
           </div>
         </div>
-        <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:0.9rem;">
-          每次新增、刪除持股或調整股數／現金水位後，點下方按鈕複製 JSON，貼到 GitHub Repository Variables 的 <code>HOLDINGS_JSON</code> 即可。
-        </p>
-        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-          <button id="copyHoldingsBtn" class="btn btn-primary btn-sm" type="button">複製 HOLDINGS_JSON</button>
-          <span id="copySyncStatus" style="font-size:0.78rem;color:var(--gain);"></span>
+
+        <!-- GitHub Sync Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">同步持股與通知規則至 GitHub</h3>
+              <p class="card-subtitle">勾選完條件或修改目標價後，複製貼到 <code>HOLDINGS_JSON</code> 即生效</p>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:0.9rem;">
+            點下方按鈕會把「目前持股（含目標買／賣價）、現金水位、以及左側勾選的 LINE 推播條件」一併打包成 JSON，貼到 GitHub Repository Variables 的 <code>HOLDINGS_JSON</code> 即可同步給每日晨報與盤中監控。
+          </p>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <button id="copyHoldingsBtn" class="btn btn-primary btn-sm" type="button">複製 HOLDINGS_JSON</button>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/kevin971106-ctrl/Stock/actions/workflows/intraday-alert.yml" target="_blank" rel="noopener">手動測試盤中通知 ↗</a>
+          </div>
+          <div id="copySyncStatus" style="font-size:0.78rem;color:var(--gain);margin-top:0.45rem;min-height:1.1rem;"></div>
+
+          <details style="margin-top:0.75rem;" open>
+            <summary style="cursor:pointer;font-size:0.8rem;font-weight:600;color:var(--accent);">首次設定 LINE 專屬推播步驟（只需做一次）</summary>
+            <ol class="sync-steps">
+              <li>前往名片官方帳號的 <strong>LINE Developers Console → Messaging API</strong> 頁面</li>
+              <li>複製 <strong>Channel access token</strong>（長效型）與 <strong>Your user ID</strong>（<code>U</code> 開頭 33 碼，僅你本人）</li>
+              <li>到 GitHub Repo → <strong>Settings → Secrets and variables → Actions → Secrets</strong> 分頁，新增兩組 Secret：<code>LINE_CHANNEL_ACCESS_TOKEN</code> 與 <code>LINE_USER_ID</code></li>
+              <li>切換至 <strong>Variables</strong> 分頁，將上方複製的 <code>HOLDINGS_JSON</code> 貼上儲存即可！</li>
+            </ol>
+          </details>
         </div>
-        <details style="margin-top:0.9rem;">
-          <summary style="cursor:pointer;font-size:0.8rem;font-weight:500;color:var(--accent);">查看 GitHub 設定步驟</summary>
-          <ol class="sync-steps">
-            <li>點上方「複製 HOLDINGS_JSON」將目前持股與現金複製到剪貼簿</li>
-            <li>前往 GitHub Repo → <strong>Settings</strong> → <strong>Secrets and variables</strong> → <strong>Actions</strong></li>
-            <li>切換至 <strong>Variables</strong> 分頁 → 編輯或新增 <code>HOLDINGS_JSON</code></li>
-            <li>貼上 JSON 並儲存，下次晨報執行即會自動套用最新持股</li>
-          </ol>
-        </details>
       </div>
     </section>
   </main>

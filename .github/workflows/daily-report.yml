@@ -26,14 +26,17 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HOLDINGS_JSON: ${{ vars.HOLDINGS_JSON }}
           DISCLOSED_CAPITOL_API_KEY: ${{ secrets.DISCLOSED_CAPITOL_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
         run: python daily_report.py
 
-      - name: Commit report.json and asset_history.json
+      - name: Commit report.json, asset_history.json and alert_state.json
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git fetch origin main
           git reset --soft origin/main
           git add report.json asset_history.json
+          [ -f alert_state.json ] && git add alert_state.json || true
           git commit -m "每日晨報更新 $(date +'%Y-%m-%d')" || echo "no changes"
           git push

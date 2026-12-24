@@ -1,0 +1,41 @@
+name: Intraday Buy/Sell LINE Alert
+
+on:
+  schedule:
+    # 台灣時間週一至週五 09:00 ~ 13:30 每 30 分鐘執行一次（UTC 01:00 ~ 05:30）
+    - cron: '0,30 1-5 * * 1-5'
+  workflow_dispatch: {}   # 允許隨時手動觸發測試
+
+jobs:
+  intraday-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Check intraday buy/sell signals and notify LINE
+        env:
+          HOLDINGS_JSON: ${{ vars.HOLDINGS_JSON }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: python intraday_monitor.py
+
+      - name: Commit alert_state.json if updated
+        run: |
+          if [ -f alert_state.json ] && ! git diff --quiet alert_state.json 2>/dev/null || [ -n "$(git status --porcelain alert_state.json)" ]; then
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git fetch origin main
+            git reset --soft origin/main
+            git add alert_state.json
+            git commit -m "更新盤中通知去重紀錄 $(date +'%Y-%m-%d %H:%M')" || echo "no changes"
+            git push
+          else
+            echo "No new alerts sent; nothing to commit."
+          fi

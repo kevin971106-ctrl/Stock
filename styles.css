@@ -1402,6 +1402,60 @@ input:focus, select:focus {
   color: var(--accent);
 }
 
+/* LINE Alert Rule Settings */
+.alert-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.alert-rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.alert-rule-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.alert-rule-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.alert-inline-select {
+  width: auto !important;
+  min-width: 120px;
+  padding: 0.28rem 0.55rem !important;
+  font-size: 0.76rem !important;
+}
+
+.privacy-callout {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.76rem;
+  color: var(--accent);
+  line-height: 1.55;
+}
+
 /* ---------- Utilities & Footer ---------- */
 .hidden { display: none !important; }
 
