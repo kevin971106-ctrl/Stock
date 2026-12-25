@@ -1,11 +1,15 @@
 {
   "month": "2026-12",
-  "monthly_sent": 1,
+  "monthly_sent": 2,
   "daily_sent": {
     "2026-12-24": [
       "00646:kd_overbought",
       "00662:kd_overbought",
       "SPCX:kd_overbought"
+    ],
+    "2026-12-25": [
+      "00646:kd_overbought",
+      "00662:kd_overbought"
     ]
   },
   "capitol_sent_ids": []
