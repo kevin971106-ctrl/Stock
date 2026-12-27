@@ -1,6 +1,6 @@
 {
   "month": "2026-12",
-  "monthly_sent": 4,
+  "monthly_sent": 5,
   "daily_sent": {
     "2026-12-24": [
       "00646:kd_overbought",
@@ -13,6 +13,10 @@
       "00713:kd_oversold"
     ],
     "2026-12-26": [
+      "00646:kd_overbought",
+      "00662:kd_overbought"
+    ],
+    "2026-12-27": [
       "00646:kd_overbought",
       "00662:kd_overbought"
     ]
