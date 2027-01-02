@@ -1,6 +1,6 @@
 {
   "month": "2027-01",
-  "monthly_sent": 2,
+  "monthly_sent": 3,
   "daily_sent": {
     "2026-12-24": [
       "00646:kd_overbought",
@@ -48,6 +48,12 @@
       "00662:kd_death",
       "00919:kd_overbought",
       "KLAC:kd_oversold"
+    ],
+    "2027-01-02": [
+      "00646:kd_death",
+      "00646:kd_overbought",
+      "00662:kd_death",
+      "00919:kd_overbought"
     ]
   },
   "capitol_sent_ids": []
